@@ -10,7 +10,7 @@ Adapted from the vgpu "holographic-card" example (`npx vgpu examples pull hologr
 - `shader.wgsl` — example shader; the vgpu triangle-logo engraving was replaced by a card face texture + foil mask (foil.r = frame, foil.g = photo).
 - `renderer.ts` — the example's renderer (pointer, tilt, reduced-motion, dispose), only changed to take the face/foil canvases and render with premultiplied alpha.
 - `scene.ts` — uploads the two Canvas2D textures and builds the effect.
-- `cards.ts` — draws each card face (Anton + Space Mono, site palette), mounts cards when `#meet-the-team` opens and disposes on leave, runs WebGPU only for cards near the viewport (IntersectionObserver), falls back to a static `<img>` without WebGPU, and the whole-card spring tilt that follows the pointer.
+- `cards.ts` — draws each card face (Anton + Space Mono, site palette), mounts cards when `#meet-the-team` opens and disposes on leave, runs WebGPU only for cards near the viewport (IntersectionObserver), falls back to a static `<img>` without WebGPU, and the whole-card spring tilt that follows the pointer. Cards start face-down (`drawBack`: logo back); mouse: first hover flips, hovering again enlarges the card and shrinks the rest of its row, no hover = equal sizes; phones: one tap flips + enlarges, tap again or elsewhere to reset.
 - `photo.jpg` — default card photo (captains/coaches). Per card: `data-photo="url"`, or `data-photo="none"` for an empty PHOTO box.
 - `build.mjs` — esbuild bundle → `cards.js`; `.wgsl` goes through vgpu's own transform (`@vgpu/wgsl/loader-vite`), which vgpu requires.
 - `inject.py` — inlines `cards.js` and the card CSS into the HTML (re-runnable).

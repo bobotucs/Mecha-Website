@@ -124,6 +124,50 @@ export function drawCard(face: Ctx, foil: Ctx, d: CardData, img: HTMLImageElemen
   face.textAlign = 'left'; face.letterSpacing = '0px';
 }
 
+/** Card back: same foil frame, site grid + speed lines, the team logo glowing in the middle. */
+export function drawBack(ctx: Ctx, logo: HTMLImageElement | null) {
+  ctx.fillStyle = foilGradient(ctx, 0, 0, W, H); ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(36, 36, W - 72, H - 72, 28); ctx.clip();
+  const bg = ctx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.42, H * 0.75);
+  bg.addColorStop(0, '#1B2E66'); bg.addColorStop(0.55, C.surface); bg.addColorStop(1, C.bg);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(38,54,106,.75)'; ctx.lineWidth = 2; // grid
+  for (let x = 36; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 36; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(127,160,214,.07)'; ctx.lineWidth = 6; // speed lines
+  for (let x = -H; x < W + H; x += 48) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H * 0.47, 0); ctx.stroke(); }
+  ctx.fillStyle = C.navy2; // plus marks
+  for (let x = 132; x < W; x += 192) for (let y = 132; y < H; y += 192) { ctx.fillRect(x - 9, y - 1.5, 18, 3); ctx.fillRect(x - 1.5, y - 9, 3, 18); }
+  ctx.font = `360px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(61,90,138,.55)'; // ghost number
+  ctx.strokeText('13368', W / 2, 1120);
+  ctx.restore();
+  ctx.strokeStyle = C.navy2; ctx.lineWidth = 6; // corner brackets
+  for (const [x, y, dx, dy] of [[84, 84, 1, 1], [W - 84, 84, -1, 1], [84, H - 84, 1, -1], [W - 84, H - 84, -1, -1]]) {
+    ctx.beginPath(); ctx.moveTo(x, y + 70 * dy); ctx.lineTo(x, y); ctx.lineTo(x + 70 * dx, y); ctx.stroke();
+  }
+  tag(ctx, 'FTC', 112, 116);
+  ctx.textAlign = 'right'; ctx.fillStyle = C.white; ctx.font = `58px ${DISPLAY}`; ctx.fillText('13368', 912, 158); ctx.textAlign = 'left';
+  if (logo) {
+    const lw = 800, lh = lw * logo.naturalHeight / logo.naturalWidth;
+    ctx.save(); ctx.shadowColor = 'rgba(127,160,214,.9)'; ctx.shadowBlur = 60;
+    ctx.drawImage(logo, (W - lw) / 2, 560 - lh / 2, lw, lh); ctx.restore();
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = C.white;
+  fit(ctx, 'MECHATRONICS', DISPLAY, 132, 800); ctx.letterSpacing = '6px'; ctx.fillText('MECHATRONICS', W / 2, 960); ctx.letterSpacing = '0px';
+  ctx.font = `700 28px ${MONO}`; ctx.letterSpacing = '10px'; ctx.fillStyle = C.blue;
+  ctx.fillText('FTC // TEAM 13368', W / 2, 1024);
+  ctx.font = `700 20px ${MONO}`; ctx.letterSpacing = '4px'; ctx.fillStyle = C.navy2;
+  ctx.fillText('HOVER TO REVEAL', W / 2, 1370);
+  ctx.letterSpacing = '0px'; ctx.textAlign = 'left';
+}
+
+/** The site logo is a data URI in the --logo CSS variable. */
+function logoSrc() {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--logo');
+  return /url\((['"]?)(.*?)\1\)/.exec(v)?.[2] ?? '';
+}
+
 export async function loadImage(src: string) {
   const img = new Image();
   img.src = src;
@@ -138,6 +182,11 @@ async function mount() {
   const t = ++token;
   await Promise.all([document.fonts.load(`64px Anton`), document.fonts.load(`700 24px "Space Mono"`)]).catch(() => {});
   const cards = [...document.querySelectorAll<HTMLElement>('[data-view="meet-the-team"] .holo')];
+  const logo = await loadImage(logoSrc());
+  if (t !== token) return;
+  const backArt = canvas2d(); drawBack(backArt.ctx, logo);
+  const backUrl = backArt.c.toDataURL('image/png');
+  focused = null;
   for (const [i, el] of cards.entries()) {
     const ds = el.dataset;
     const d: CardData = {
@@ -154,7 +203,13 @@ async function mount() {
     const label = `${d.name}, ${d.title}. Mechatronics FTC team 13368 trading card; move the pointer over it to reveal its holographic foil.`;
     const still = document.createElement('img');
     still.className = 'holo-img'; still.alt = label; still.src = face.c.toDataURL('image/png');
-    el.replaceChildren(still);
+    // Every visit starts face-down: the first hover flips the card (.up), later hovers enlarge it.
+    const back = document.createElement('div'); back.className = 'holo-back';
+    const backImg = document.createElement('img'); backImg.alt = ''; backImg.src = backUrl; back.append(backImg);
+    const flip = document.createElement('div'); flip.className = 'holo-flip'; flip.append(still, back);
+    el.replaceChildren(flip);
+    el.classList.remove('up', 'big'); el.style.transform = ''; tilts.delete(el);
+    el.tabIndex = 0;
 
     faces.set(el, { face: face.c, foil: foil.c });
   }
@@ -175,7 +230,7 @@ function start(el: HTMLElement) {
   if (!art || running.has(el)) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'holo-gl'; canvas.setAttribute('aria-hidden', 'true');
-  el.append(canvas);
+  (el.querySelector('.holo-flip') ?? el).append(canvas);
   let mounted = true;
   const renderer = createRenderer(canvas, art.face, art.foil);
   void renderer.ready.then(() => { if (mounted) el.classList.add('gl'); }, (cause: unknown) => {
@@ -209,18 +264,26 @@ sync();
 
 // Whole-card "play with it" motion: the card springs after the pointer (drift, 3D tilt, lift).
 // Runs regardless of reduced-motion because it only moves while the user moves it.
+// Mouse: a face-down card flips on its first hover; hovering it again enlarges it and shrinks the
+// rest of its row; with no card hovered the row returns to equal sizes.
+// Touch (phones): one tap flips and enlarges; tap it again or anywhere else to even them out.
 type Tilt = { x: number; y: number; tx: number; ty: number; s: number; ts: number };
 const tilts = new Map<HTMLElement, Tilt>();
 let raf = 0;
+let focused: HTMLElement | null = null;
+const SMALL = 0.86;
+const big = () => (matchMedia('(max-width: 760px)').matches ? 1.25 : 1.5);
 function animate() {
   raf = 0;
+  let moving = false;
   for (const [el, t] of tilts) {
     t.x += (t.tx - t.x) * 0.18; t.y += (t.ty - t.y) * 0.18; t.s += (t.ts - t.s) * 0.18;
-    el.style.transform = `perspective(800px) translate(${t.x * 28}px, ${t.y * 22}px) rotateY(${t.x * 20}deg) rotateX(${-t.y * 16}deg) scale(${t.s})`;
     const settled = Math.abs(t.tx - t.x) + Math.abs(t.ty - t.y) + Math.abs(t.ts - t.s) < 0.002;
-    if (settled && t.ts === 1) { tilts.delete(el); el.style.transform = ''; el.classList.remove('tilting'); }
+    if (settled) { t.x = t.tx; t.y = t.ty; t.s = t.ts; } else moving = true;
+    if (settled && t.ts === 1 && !t.tx && !t.ty) { tilts.delete(el); el.style.transform = ''; el.classList.remove('tilting'); continue; }
+    el.style.transform = `perspective(800px) translate(${t.x * 28}px, ${t.y * 22}px) rotateY(${t.x * 20}deg) rotateX(${-t.y * 16}deg) scale(${t.s})`;
   }
-  if (tilts.size) raf = requestAnimationFrame(animate);
+  if (moving) raf = requestAnimationFrame(animate);
 }
 function aim(el: HTMLElement, tx: number, ty: number, ts: number) {
   const t = tilts.get(el) ?? { x: 0, y: 0, tx: 0, ty: 0, s: 1, ts: 1 };
@@ -229,18 +292,54 @@ function aim(el: HTMLElement, tx: number, ty: number, ts: number) {
   el.classList.add('tilting');
   if (!raf) raf = requestAnimationFrame(animate);
 }
+/** Resting size of a card given which card (if any) is enlarged. */
+function size(el: HTMLElement) {
+  if (!focused || focused.parentElement !== el.parentElement) return 1;
+  return el === focused ? big() : SMALL;
+}
+function focus(el: HTMLElement | null) {
+  const rows = new Set([focused, el].map((x) => x?.parentElement).filter(Boolean) as HTMLElement[]);
+  focused = el;
+  for (const row of rows) for (const c of row.querySelectorAll<HTMLElement>(':scope > .holo')) {
+    c.classList.toggle('big', c === el);
+    const t = tilts.get(c);
+    aim(c, t?.tx ?? 0, t?.ty ?? 0, size(c));
+  }
+}
+const card = (e: Event) => (e.target as Element).closest?.<HTMLElement>('.holo') ?? null;
+document.addEventListener('pointerover', (e) => {
+  const el = card(e);
+  if (!el || e.pointerType === 'touch' || el.contains(e.relatedTarget as Node | null)) return;
+  if (!el.classList.contains('up')) el.classList.add('up'); // first hover: flip over
+  else focus(el); // hover again: enlarge
+});
 document.addEventListener('pointermove', (e) => {
-  const el = (e.target as Element).closest?.<HTMLElement>('.holo');
+  const el = card(e);
   if (!el) return;
   const r = el.getBoundingClientRect();
   const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
   const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-  aim(el, nx, ny, 1.06);
+  aim(el, nx, ny, el === focused ? size(el) : size(el) * 1.06);
 }, { passive: true });
 const release = (e: PointerEvent) => {
-  const el = (e.target as Element).closest?.<HTMLElement>('.holo');
+  const el = card(e);
   if (!el || (e.type === 'pointerout' && el.contains(e.relatedTarget as Node | null))) return;
-  aim(el, 0, 0, 1);
+  if (e.pointerType !== 'touch' && focused === el) focus(null); // mouse left: back to equal sizes
+  aim(el, 0, 0, size(el));
 };
 document.addEventListener('pointerout', release);
 document.addEventListener('pointercancel', release);
+function toggle(el: HTMLElement | null) {
+  if (!el) { if (focused) focus(null); return; }
+  el.classList.add('up'); // a tap on a face-down card flips and enlarges it at once
+  focus(focused === el ? null : el);
+}
+let lastPointer = 'mouse';
+document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, { passive: true });
+document.addEventListener('click', (e) => { if (lastPointer === 'touch') toggle(card(e)); });
+document.addEventListener('keydown', (e) => {
+  const el = card(e);
+  if (el && e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(el); }
+  else if (e.key === 'Escape' && focused) focus(null);
+});
+document.addEventListener('focusin', (e) => { const el = card(e); if (el) el.classList.add('up'); }); // keyboard: focus flips

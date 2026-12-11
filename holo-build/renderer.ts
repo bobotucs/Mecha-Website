@@ -17,7 +17,7 @@ export function createRenderer(canvas: HTMLCanvasElement, face: HTMLCanvasElemen
     const context = await init();
     if (disposed) { context.dispose(); return; }
     gpu = context;
-    const output = surface(context, canvas, { dpr: [1, 2], alphaMode: 'premultiplied', clearColor: [0, 0, 0, 0] });
+    const output = surface(context, canvas, { dpr: [2, 2], alphaMode: 'premultiplied', clearColor: [0, 0, 0, 0] });
     const shader = createScene(context, output, face, foil);
     await shader.compile({ colors: [output.format] });
     if (disposed) return;
