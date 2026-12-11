@@ -6,9 +6,10 @@
 <title>Mechatronics | FTC Team 13368</title>
 <meta name="description" content="Mechatronics, FIRST Tech Challenge Team 13368.">
 <meta name="theme-color" content="#080F24">
+<script>document.documentElement.classList.add("js-load");setTimeout(function(){document.documentElement.classList.add("intro")},9000)</script>
 <meta property="og:title" content="Mechatronics | FTC Team 13368">
 <meta property="og:description" content="Mechatronics, FIRST Tech Challenge Team 13368.">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#080F24; --surface:#0E1838; --card:#121F45; --navy2:#3D5A8A; --blue:#7FA0D6; --white:#FFFFFF; --grey:#9AA4B8; --line:#26366A;
@@ -86,7 +87,7 @@ h1::after{color:var(--navy2);transform:translate(4px,0);animation:g2 2.7s infini
 /* tape */
 .tape{position:relative;z-index:5;margin:-3.5rem -2rem 0;transform:rotate(-2.2deg);background:var(--white);color:var(--bg);overflow:hidden;
   border-top:6px solid var(--bg);border-bottom:6px solid var(--bg);outline:2px solid var(--white)}
-.tape div{display:flex;width:max-content;animation:run 22s linear infinite;font:400 1.7rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;padding:.6rem 0}
+.tape div{display:flex;width:max-content;animation:run 22s linear infinite reverse;font:400 1.7rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;padding:.6rem 0}
 .tape span{padding:0 1.2rem;white-space:nowrap}
 .tape span:nth-child(even){color:var(--navy2)}
 @keyframes run{to{transform:translateX(-50%)}}
@@ -427,6 +428,67 @@ footer.foot{padding:3.5rem 0 2.5rem;text-align:left;background:#050A1A;border-to
 .copy{margin:3rem 0 0;text-align:center;font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:var(--grey)}
 @media (max-width:900px){.cont{border-left:0;padding-left:0}.frow{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){[data-view].on{animation:none}}
+/* intro loader: only while JS runs (html.js-load); split open, then removed */
+.loader{display:none}
+.js-load:not(.intro){overflow:hidden}
+.js-load .loader{display:block;position:fixed;inset:0;z-index:48;animation:ldfail 0s 9.5s forwards}
+@keyframes ldfail{to{visibility:hidden}}
+.ld-half{position:absolute;left:0;right:0;top:0;height:50vh;
+  background:linear-gradient(rgba(38,54,106,.55) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(38,54,106,.55) 1px,transparent 1px) 0 0/64px 64px,radial-gradient(circle at 18% 32%,rgba(61,90,138,.75),transparent 42%) 0 0/100% 100vh,radial-gradient(circle at 86% 90%,rgba(42,74,134,.8),transparent 48%) 0 0/100% 100vh,#080F24;
+  transition:transform 1.05s cubic-bezier(.76,0,.24,1) .35s,box-shadow .3s}
+.ld-bot{top:50vh;background-position:0 -50vh}
+.ld-cut{position:absolute;left:0;right:0;top:50vh;height:2px;margin-top:-1px;background:#fff;box-shadow:0 0 12px #7FA0D6,0 0 32px #7FA0D6;transform:scaleX(0);transition:transform .35s cubic-bezier(.7,0,.3,1),opacity .4s .9s}
+.ld-in{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.4rem;transition:opacity .2s,transform .3s}
+.ld-txt{margin:0;font:400 clamp(1rem,3.2vw,1.6rem)/1 "Press Start 2P",var(--mono);letter-spacing:.12em;color:#fff;text-shadow:0 0 14px rgba(127,160,214,.85)}
+.ld-dots{display:inline-block;width:0;overflow:hidden;vertical-align:bottom;animation:lddots 1.2s steps(4) infinite}
+@keyframes lddots{to{width:4ch}}
+.ld-bar{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;width:min(440px,78vw);height:34px;padding:4px;border:4px solid #fff;background:#080F24;
+  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.ld-bar i{background:rgba(127,160,214,.12)}
+.ld-bar i.on{background:#7FA0D6;box-shadow:inset -3px -3px 0 #3D5A8A,inset 3px 3px 0 #D6E4FF}
+.ld-pct{margin:0;font:400 .8rem "Press Start 2P",var(--mono);letter-spacing:.1em;color:#7FA0D6}
+.loader.done .ld-in{opacity:0;transform:scale(.96)}
+.loader.done .ld-cut{transform:scaleX(1);opacity:0}
+.loader.done .ld-half{box-shadow:0 0 34px rgba(127,160,214,.55)}
+.loader.done .ld-top{transform:translateY(-101%)}
+.loader.done .ld-bot{transform:translateY(101%)}
+/* logo + title rise in as the loader opens */
+.js-load .sigil{transition:opacity .9s ease .45s,scale 1.2s cubic-bezier(.2,.9,.25,1.15) .45s}
+.js-load .h1wrap,.js-load .hero .sub,.js-load .tape{transition:opacity .8s ease,translate .9s cubic-bezier(.2,.8,.2,1)}
+.js-load .h1wrap{transition-delay:.75s}.js-load .hero .sub{transition-delay:.9s}.js-load .tape{transition-delay:1.05s}
+.js-load:not(.intro) .sigil{opacity:0;scale:.3}
+.js-load:not(.intro) .h1wrap,.js-load:not(.intro) .hero .sub{opacity:0;translate:0 36px}
+.js-load:not(.intro) .tape{opacity:0;translate:0 60px}
+
+/* hero 3D: content tilts toward the pointer, logo floats in front */
+.hero .wrap{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hero .sigil{translate:0 0 70px}
+
+/* MECHATRONICS: glow under each letter, pulsing left to right */
+.h1wrap{position:relative;display:inline-block;transform:translateZ(35px)}
+.h1wrap h1{z-index:1;font-kerning:none}
+.h1glow{position:absolute;inset:0;z-index:0;pointer-events:none;white-space:nowrap;font:400 clamp(3.6rem,15vw,10.5rem)/.9 var(--display);letter-spacing:.02em;text-transform:uppercase;font-kerning:none;color:transparent}
+.h1glow span{position:relative;display:inline-block;animation:uglow 2.8s ease-in-out infinite;animation-delay:calc(var(--i) * .14s)}
+.h1glow span::after{content:"";position:absolute;left:6%;right:6%;bottom:-.2em;height:.32em;border-radius:50%;background:radial-gradient(ellipse at center,#fff,rgba(150,185,245,.9) 30%,rgba(127,160,214,.35) 55%,transparent 72%);filter:blur(9px);opacity:.25;transform:scaleX(.7);animation:uglowb 2.8s ease-in-out infinite;animation-delay:inherit}
+@keyframes uglow{0%,100%{text-shadow:0 .04em .2em rgba(127,160,214,.15)}50%{text-shadow:0 .08em .3em rgba(150,185,245,1),0 .12em .7em rgba(127,160,214,.8)}}
+@keyframes uglowb{0%,100%{opacity:.25;transform:scaleX(.7)}50%{opacity:1;transform:scaleX(1.1)}}
+
+/* home: each section fills the screen; one scroll = next section, 3D tilt as it arrives */
+:root{--navh:4rem}
+html.snap{scroll-snap-type:y mandatory}
+.snap .panel{scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100svh - var(--navh));display:flex;flex-direction:column;justify-content:center;perspective:1400px}
+.snap footer{scroll-snap-align:end}
+.snap section.panel.alt{margin:0}
+.snap .panel>*{rotate:x var(--tx,0deg);translate:0 0 var(--tz,0px);opacity:var(--op,1)}
+.snap section.panel{padding:2.5rem 0}
+.snap .panel h2{font-size:min(4.8rem,7vw,8svh)}
+.snap .panel .statement:not(.sm){font-size:min(4.6rem,6vw,6.6svh)}
+.snap .panel .cols2{margin-top:1.25rem}
+.panel-hero .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2rem 0 5rem}
+.panel-hero .sigil{width:min(500px,84vw,calc(34svh * 1.65))}
+@media (max-width:760px){:root{--navh:3.75rem}}
+@media (prefers-reduced-motion:reduce){.h1glow span,.h1glow span::after{animation:none}.h1glow span::after{opacity:.6;transform:none}.ld-dots{animation:none;width:auto}}
+
 /* holographic team cards (WebGPU, from the vgpu holographic-card example) */
 .holos{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem}
 .holo{position:relative;aspect-ratio:3/4;flex:0 1 340px;max-width:340px;will-change:transform;touch-action:pan-y}
@@ -439,6 +501,7 @@ footer.foot{padding:3.5rem 0 2.5rem;text-align:left;background:#050A1A;border-to
 </style>
 </head>
 <body>
+<div class="loader" aria-hidden="true"><div class="ld-half ld-top"></div><div class="ld-half ld-bot"></div><div class="ld-cut"></div><div class="ld-in"><p class="ld-txt">Loading<span class="ld-dots">...</span></p><div class="ld-bar"></div><p class="ld-pct">000%</p></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
@@ -478,28 +541,28 @@ footer.foot{padding:3.5rem 0 2.5rem;text-align:left;background:#050A1A;border-to
 
 <main id="content" tabindex="-1">
   <div data-view="home">
-    <div class="hero">
+    <div class="panel panel-hero"><div class="hero">
       <div class="sticker s1">FTC</div>
       <div class="sticker s2">Team 13368</div>
       <div class="wrap">
         <div class="sigil" role="img" aria-label="Mechatronics team logo"></div>
-        <h1 data-text="Mechatronics">Mechatronics</h1>
+        <div class="h1wrap"><h1 data-text="Mechatronics">Mechatronics</h1><div class="h1glow" aria-hidden="true"><span style="--i:0">M</span><span style="--i:1">e</span><span style="--i:2">c</span><span style="--i:3">h</span><span style="--i:4">a</span><span style="--i:5">t</span><span style="--i:6">r</span><span style="--i:7">o</span><span style="--i:8">n</span><span style="--i:9">i</span><span style="--i:10">c</span><span style="--i:11">s</span></div></div>
         <p class="sub">FTC // 13368</p>
       </div>
     </div>
     <div class="tape" aria-hidden="true"><div>
       <span>Mechatronics</span><span>13368</span><span>Mechatronics</span><span>13368</span><span>Mechatronics</span><span>13368</span><span>Mechatronics</span><span>13368</span>
       <span>Mechatronics</span><span>13368</span><span>Mechatronics</span><span>13368</span><span>Mechatronics</span><span>13368</span><span>Mechatronics</span><span>13368</span>
-    </div></div>
-        <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>About the team</h2>
+    </div></div></div>
+        <section class="panel"><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>About the team</h2>
       <p class="statement">We are <span class="hi">Mechatronics 13368</span>, an <span class="hi">all-girls</span> FTC team from The Young Women’s Leadership School of Astoria.</p>
       <div class="cols2">
         <p>We want to inspire other girls to pursue STEM when it is such a male-dominated field, and show them that it is possible.</p>
         <p>Each season we design, build, and program a robot to compete in FIRST Tech Challenge. Along the way we practice engineering, coding, teamwork, and leadership, and we share what we learn with our community so more girls can see themselves in this work.</p>
       </div>
       <a class="cta" href="#meet-the-team">Meet the team</a></div></section>
-    <section class="alt"><div class="wrap"><div class="num" aria-hidden="true">02</div><h2>Our goal</h2><p class="statement sm">Make STEM accessible for all communities.</p><a class="cta" href="#our-story">Read our goal</a></div></section>
-    <section class="joinband"><div class="wrap"><h2>Follow along</h2><a class="cta" href="https://www.instagram.com/mechatronics13368/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a class="cta" href="https://www.tiktok.com/@mechatronics.13368" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div></section>
+    <section class="alt panel"><div class="wrap"><div class="num" aria-hidden="true">02</div><h2>Our goal</h2><p class="statement sm">Make STEM accessible for all communities.</p><a class="cta" href="#our-story">Read our goal</a></div></section>
+    <section class="joinband panel"><div class="wrap"><h2>Follow along</h2><a class="cta" href="https://www.instagram.com/mechatronics13368/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a class="cta" href="https://www.tiktok.com/@mechatronics.13368" target="_blank" rel="noopener noreferrer">TikTok ↗</a></div></section>
   </div>
 
 
@@ -689,6 +752,81 @@ footer.foot{padding:3.5rem 0 2.5rem;text-align:left;background:#050A1A;border-to
   lb.addEventListener('click',close);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   document.addEventListener('click',function(e){var t=e.target;if(t.closest&&t.closest('.gtile')&&t.tagName==='IMG'){im.src=t.src;im.alt=t.alt||'';lb.hidden=false}});
+})();
+</script>
+<script>
+/* intro loader: pixel bar fills to 100% over ~3s, a line cuts the middle, the halves open */
+(function(){
+  var root=document.documentElement,ld=document.querySelector('.loader');
+  if(!ld||!root.classList.contains('js-load'))return;
+  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var bar=ld.querySelector('.ld-bar'),pct=ld.querySelector('.ld-pct'),N=20,cells=[];
+  for(var i=0;i<N;i++)cells.push(bar.appendChild(document.createElement('i')));
+  // time -> progress keyframes, with a couple of stalls so it reads like real loading
+  var K=[[0,0],[.28,.36],[.42,.44],[.66,.7],[.78,.88],[.9,.93],[1,1]];
+  function prog(p){for(var j=1;j<K.length;j++)if(p<=K[j][0]){var a=K[j-1],b=K[j];return a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0])}return 1}
+  var DUR=rm?500:3200,t0=performance.now();
+  function tick(t){
+    var p=Math.min((t-t0)/DUR,1),v=Math.round(prog(p)*100),n=Math.round(v/100*N);
+    pct.textContent=('00'+v).slice(-3)+'%';
+    for(var j=0;j<N;j++)cells[j].classList.toggle('on',j<n);
+    if(p<1)requestAnimationFrame(tick);else setTimeout(open,rm?0:280);
+  }
+  function open(){
+    ld.classList.add('done');root.classList.add('intro');
+    setTimeout(function(){ld.remove()},rm?50:1500);
+    setTimeout(function(){root.classList.remove('js-load')},rm?50:2600);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>
+/* home panels: snap one section per scroll, tilt each in 3D by its distance from the screen; hero follows the pointer */
+(function(){
+  var root=document.documentElement,home=document.querySelector('[data-view="home"]'),nav=document.querySelector('.nav');
+  var panels=[].slice.call(home.querySelectorAll('.panel'));
+  function sync(){root.classList.toggle('snap',home.classList.contains('on'))}
+  addEventListener('hashchange',sync);sync();
+  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,lock=0;
+  // one wheel move = next/previous section (snap alone needs a scroll past halfway); tall sections scroll normally to their edge
+  addEventListener('wheel',function(e){
+    if(!home.classList.contains('on')||e.ctrlKey||Math.abs(e.deltaY)<2)return;
+    var top=nav.offsetHeight,h=innerHeight,dir=e.deltaY>0?1:-1,y=scrollY;
+    for(var j=0;j<panels.length;j++){var r=panels[j].getBoundingClientRect();
+      if(r.top<top+2&&r.bottom>h-2&&(dir>0?r.bottom>h+2:r.top<top-2))return;}
+    var stops=panels.map(function(p){return Math.round(p.getBoundingClientRect().top+y-top)});
+    stops.push(document.documentElement.scrollHeight-h); // footer
+    var t=dir>0?stops.filter(function(v){return v>y+2})[0]:stops.filter(function(v){return v<y-2}).pop();
+    if(t===undefined)return;
+    e.preventDefault();
+    if(performance.now()<lock)return;
+    lock=performance.now()+900;
+    scrollTo({top:t,behavior:rm?'auto':'smooth'});
+  },{passive:false});
+  if(rm)return;
+  var queued=false;
+  function frame(){
+    queued=false;if(!home.classList.contains('on'))return;
+    var top=nav.offsetHeight,h=innerHeight;
+    panels.forEach(function(p){
+      var r=p.getBoundingClientRect(),d=0;
+      if(r.top>top)d=(r.top-top)/h;else if(r.bottom<h)d=(r.bottom-h)/h; // a panel filling the screen stays flat
+      d=Math.max(-1,Math.min(1,d));var a=Math.abs(d);
+      p.style.setProperty('--tx',(d*22).toFixed(2)+'deg');
+      p.style.setProperty('--tz',(-a*180).toFixed(1)+'px');
+      p.style.setProperty('--op',(1-a*.75).toFixed(3));
+    });
+  }
+  function q(){if(!queued){queued=true;requestAnimationFrame(frame)}}
+  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);addEventListener('hashchange',q);q();
+  var hero=home.querySelector('.hero'),hw=hero.querySelector('.wrap');
+  if(matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('pointermove',function(e){
+      var r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      hw.style.setProperty('--ry',(x*16).toFixed(2)+'deg');hw.style.setProperty('--rx',(-y*12).toFixed(2)+'deg');
+    });
+    hero.addEventListener('pointerleave',function(){hw.style.setProperty('--ry','0deg');hw.style.setProperty('--rx','0deg')});
+  }
 })();
 </script>
 <!-- holo-cards:start -->
