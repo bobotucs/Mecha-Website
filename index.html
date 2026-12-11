@@ -473,11 +473,9 @@ footer.foot{padding:3.5rem 0 2.5rem;text-align:left;background:#050A1A;border-to
 @keyframes uglow{0%,100%{text-shadow:0 .04em .2em rgba(127,160,214,.15)}50%{text-shadow:0 .08em .3em rgba(150,185,245,1),0 .12em .7em rgba(127,160,214,.8)}}
 @keyframes uglowb{0%,100%{opacity:.25;transform:scaleX(.7)}50%{opacity:1;transform:scaleX(1.1)}}
 
-/* home: each section fills the screen; one scroll = next section, 3D tilt as it arrives */
+/* home: each section fills the screen and tilts in 3D as it scrolls past (html.snap = Home is showing) */
 :root{--navh:4rem}
-html.snap{scroll-snap-type:y mandatory}
-.snap .panel{scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100svh - var(--navh));display:flex;flex-direction:column;justify-content:center;perspective:1400px}
-.snap footer{scroll-snap-align:end}
+.snap .panel{min-height:calc(100svh - var(--navh));display:flex;flex-direction:column;justify-content:center;perspective:1400px}
 .snap section.panel.alt{margin:0}
 .snap .panel>*{rotate:x var(--tx,0deg);translate:0 0 var(--tz,0px);opacity:var(--op,1)}
 .snap section.panel{padding:2.5rem 0}
@@ -498,10 +496,28 @@ html.snap{scroll-snap-type:y mandatory}
 .snap section.panel.here .wrap>:nth-child(5){transition-delay:.84s}
 .snap section.panel.here .wrap>:nth-child(n+6){transition-delay:.97s}
 .snap section.panel.joinband.here .wrap>:first-child{transition-delay:.45s}
-html.snap.anim{scroll-snap-type:none}
+
 @media (max-width:760px){:root{--navh:3.75rem}}
 @media (prefers-reduced-motion:reduce){.h1glow span,.h1glow span::after{animation:none}.h1glow span::after{opacity:.6;transform:none}.ld-dots{animation:none;width:auto}}
 
+/* end of page: "keep scrolling" bar, then the halves close and reopen on the next page */
+.nx{position:fixed;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom,0px));z-index:46;display:grid;justify-items:center;gap:.55rem;padding:.8rem 1.1rem;background:rgba(5,10,26,.92);border:1px solid var(--line);
+  transform:translate(-50%,140%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+.nx.show{transform:translate(-50%,0);opacity:1}
+.nx-t{font:400 .62rem/1.4 "Press Start 2P",var(--mono);letter-spacing:.08em;color:#fff;text-align:center;white-space:nowrap}
+.nx-t b{font-weight:400;color:#7FA0D6}
+.nx-bar{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;width:min(260px,70vw);height:18px;padding:3px;border:3px solid #fff;background:#080F24}
+.nx-bar i{background:rgba(127,160,214,.14)}
+.nx-bar i.on{background:#7FA0D6;box-shadow:inset -2px -2px 0 #3D5A8A,inset 2px 2px 0 #D6E4FF}
+.pgx{position:fixed;inset:0;z-index:48;visibility:hidden;pointer-events:none}
+.pgx.on{visibility:visible;pointer-events:auto}
+.pgx .ld-half{transition:transform .9s cubic-bezier(.76,0,.24,1)}
+.pgx .ld-top{transform:translateY(-101%)}.pgx .ld-bot{transform:translateY(101%)}
+.pgx.shut .ld-half{transform:none;transition-duration:.55s}
+.pgx .ld-cut{transition:transform .3s cubic-bezier(.7,0,.3,1)}
+.pgx.shut .ld-cut{transform:scaleX(1);transition-delay:.45s}
+.pgx-t{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:400 clamp(2.4rem,8vw,5.5rem)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 24px rgba(127,160,214,.7);opacity:0;transition:opacity .25s}
+.pgx.shut .pgx-t{opacity:1;transition-delay:.5s}
 /* holographic team cards (WebGPU, from the vgpu holographic-card example) */
 .holos{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem}
 .holo{position:relative;aspect-ratio:3/4;flex:0 1 340px;max-width:340px;will-change:transform;touch-action:pan-y}
@@ -514,6 +530,7 @@ html.snap.anim{scroll-snap-type:none}
 </style>
 </head>
 <body>
+<div class="nx" aria-hidden="true"><span class="nx-t"></span><div class="nx-bar"></div></div><div class="pgx" aria-hidden="true"><div class="ld-half ld-top"></div><div class="ld-half ld-bot"></div><div class="ld-cut"></div><p class="pgx-t"></p></div>
 <div class="loader" aria-hidden="true"><div class="ld-half ld-top"></div><div class="ld-half ld-bot"></div><div class="ld-cut"></div><div class="ld-in"><p class="ld-txt">Loading<span class="ld-dots">...</span></p><div class="ld-bar"></div><p class="ld-pct">000%</p></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -794,57 +811,18 @@ html.snap.anim{scroll-snap-type:none}
 })();
 </script>
 <script>
-/* home panels: snap one section per scroll, tilt each in 3D by its distance from the screen; hero follows the pointer */
+/* home panels: content rises in on view, each tilts in 3D by its distance from the screen; hero follows the pointer */
 (function(){
   var root=document.documentElement,home=document.querySelector('[data-view="home"]'),nav=document.querySelector('.nav');
   var panels=[].slice.call(home.querySelectorAll('.panel'));
   function sync(){root.classList.toggle('snap',home.classList.contains('on'))}
   addEventListener('hashchange',sync);sync();
-  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,busy=false,animEnd=0,lastWheel=0;
-  function here(){ // the section sitting under the nav gets .here, its content animates in
-    var top=nav.offsetHeight,best=1e9,cur=null;
-    panels.forEach(function(p){var d=Math.abs(p.getBoundingClientRect().top-top);if(d<best){best=d;cur=p}});
-    return cur;
-  }
-  function mark(p){panels.forEach(function(x){x.classList.toggle('here',x===p)})}
-  function stops(){var top=nav.offsetHeight,y=scrollY;
-    var a=panels.map(function(p){return Math.round(p.getBoundingClientRect().top+y-top)});
-    a.push(document.documentElement.scrollHeight-innerHeight);return a} // last stop = footer
-  function glide(t,target){
-    mark(target);
-    if(rm){scrollTo({top:t,behavior:'instant'});return}
-    var y0=scrollY,dy=t-y0,D=1150,s0=performance.now();busy=true;root.classList.add('anim');
-    (function f(now){
-      var k=Math.min((now-s0)/D,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; // ease in-out cubic
-      scrollTo({top:y0+dy*e,behavior:'instant'});
-      if(k<1)requestAnimationFrame(f);else{busy=false;animEnd=performance.now();root.classList.remove('anim')}
-    })(s0);
-  }
-  function go(dir){ // true if we took over the scroll
-    var top=nav.offsetHeight,h=innerHeight,y=scrollY;
-    for(var j=0;j<panels.length;j++){var r=panels[j].getBoundingClientRect();
-      if(r.top<top+2&&r.bottom>h-2&&(dir>0?r.bottom>h+2:r.top<top-2))return false;} // tall section: scroll inside it first
-    var st=stops(),t=dir>0?st.filter(function(v){return v>y+2})[0]:st.filter(function(v){return v<y-2}).pop();
-    if(t===undefined)return false;
-    var i=st.indexOf(t);glide(t,panels[i]||panels[panels.length-1]);return true;
-  }
-  addEventListener('wheel',function(e){
-    if(!home.classList.contains('on')||e.ctrlKey||Math.abs(e.deltaY)<2)return;
-    var now=performance.now(),gap=now-lastWheel;lastWheel=now;
-    if(busy){e.preventDefault();return}
-    if(now-animEnd<700&&gap<180){e.preventDefault();return} // trackpad momentum from the last swipe
-    if(go(e.deltaY>0?1:-1))e.preventDefault();
-  },{passive:false});
-  addEventListener('keydown',function(e){
-    if(!home.classList.contains('on')||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target||{}).tagName||''))return;
-    var d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||e.shiftKey&&e.key===' ')return;
-    if(busy){e.preventDefault();return}
-    if(go(d))e.preventDefault();
-  });
-  var settle;
-  addEventListener('scroll',function(){if(busy)return;clearTimeout(settle);settle=setTimeout(function(){mark(here())},140)},{passive:true});
-  addEventListener('hashchange',function(){setTimeout(function(){mark(here())},0)});
-  mark(here());
+  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // a section's content rises in (staggered) once a third of it is on screen
+  if('IntersectionObserver' in window){
+    var seen=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('here');seen.unobserve(x.target)}})},{threshold:.33});
+    panels.forEach(function(p){seen.observe(p)});
+  }else panels.forEach(function(p){p.classList.add('here')});
   if(rm)return;
   var queued=false;
   function frame(){
@@ -869,6 +847,50 @@ html.snap.anim{scroll-snap-type:none}
     });
     hero.addEventListener('pointerleave',function(){hw.style.setProperty('--ry','0deg');hw.style.setProperty('--rx','0deg')});
   }
+})();
+</script>
+<script>
+/* end of page: scrolling on past the bottom fills a bar; when full, the screen closes and reopens on the next page */
+(function(){
+  var views=[].map.call(document.querySelectorAll('main [data-view]'),function(el){return el.getAttribute('data-view')});
+  var nx=document.querySelector('.nx'),nt=nx.querySelector('.nx-t'),bar=nx.querySelector('.nx-bar'),pgx=document.querySelector('.pgx'),pt=pgx.querySelector('.pgx-t');
+  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,N=14,cells=[],acc=0,FULL=400,idle,going=false,ty=null;
+  for(var i=0;i<N;i++)cells.push(bar.appendChild(document.createElement('i')));
+  function cur(){var h=location.hash.slice(1);return views.indexOf(h)>-1?h:'home'}
+  function next(){return views[views.indexOf(cur())+1]}
+  function name(v){var a=document.querySelector('.links [data-link="'+v+'"]');return a?a.textContent.trim():v}
+  function atBottom(){return scrollY+innerHeight>=document.documentElement.scrollHeight-40} // slack: late reveals can grow the page a few px
+  function draw(){var n=Math.round(Math.min(acc/FULL,1)*N);for(var j=0;j<N;j++)cells[j].classList.toggle('on',j<n)}
+  function show(){
+    var n=next(),on=!going&&!!n&&atBottom()&&!document.documentElement.classList.contains('js-load');
+    if(on)nt.innerHTML='Keep scrolling<br><b>'+name(n)+' &darr;</b>';
+    nx.classList.toggle('show',on);if(!on){acc=0;draw()}
+    return on;
+  }
+  function push(d){
+    if(going||!show())return;
+    acc=Math.max(0,acc+d);draw();
+    clearTimeout(idle);idle=setTimeout(function(){acc=0;draw()},1200); // let go and it empties
+    if(acc>=FULL)go(next());
+  }
+  function go(v){
+    going=true;nx.classList.remove('show');
+    if(rm){location.hash=v;going=false;return}
+    pt.textContent=name(v);pgx.classList.add('on');void pgx.offsetWidth;pgx.classList.add('shut');
+    setTimeout(function(){location.hash=v},1000); // router shows the page and jumps to its top
+    setTimeout(function(){pgx.classList.remove('shut')},1250);
+    setTimeout(function(){pgx.classList.remove('on');going=false;acc=0;draw()},2200);
+  }
+  addEventListener('wheel',function(e){
+    var d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+    if(d>0)push(Math.min(d,160));else{acc=0;draw()}
+  },{passive:true});
+  addEventListener('touchstart',function(e){ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchmove',function(e){if(ty===null)return;var y=e.touches[0].clientY;push((ty-y)*1.6);ty=y},{passive:true});
+  addEventListener('touchend',function(){ty=null},{passive:true});
+  addEventListener('keydown',function(e){if(/^(ArrowDown|PageDown| |End)$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))push(FULL/3)});
+  addEventListener('scroll',show,{passive:true});addEventListener('resize',show);addEventListener('hashchange',function(){setTimeout(show,50)});
+  setTimeout(show,3500);
 })();
 </script>
 <!-- holo-cards:start -->
