@@ -482,10 +482,23 @@ html.snap{scroll-snap-type:y mandatory}
 .snap .panel>*{rotate:x var(--tx,0deg);translate:0 0 var(--tz,0px);opacity:var(--op,1)}
 .snap section.panel{padding:2.5rem 0}
 .snap .panel h2{font-size:min(4.8rem,7vw,8svh)}
-.snap .panel .statement:not(.sm){font-size:min(4.6rem,6vw,6.6svh)}
+.snap .panel .statement:not(.sm){font-size:min(4.6rem,5.4vw,5.8svh)}
+.snap .panel .cols2 p{font-size:.95rem;line-height:1.7}
 .snap .panel .cols2{margin-top:1.25rem}
-.panel-hero .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2rem 0 5rem}
-.panel-hero .sigil{width:min(500px,84vw,calc(34svh * 1.65))}
+.panel-hero .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:1rem 0 4.5rem}
+.panel-hero .sigil{width:min(980px,94vw,calc(54svh * 1.648));margin-bottom:.75rem}
+.panel-hero h1,.panel-hero .h1glow{font-size:min(6.2rem,11vw,9svh)}
+.panel-hero .sub{margin-top:.9rem}
+.snap section.panel .rv{transform:none}
+.snap section.panel .wrap>*:not(.num){transition:opacity .6s ease,translate .8s cubic-bezier(.2,.8,.2,1)}
+.snap section.panel:not(.here) .wrap>*:not(.num){opacity:0;translate:0 40px;transition-duration:.3s;transition-delay:0s}
+.snap section.panel.here .wrap>:nth-child(2){transition-delay:.45s}
+.snap section.panel.here .wrap>:nth-child(3){transition-delay:.58s}
+.snap section.panel.here .wrap>:nth-child(4){transition-delay:.71s}
+.snap section.panel.here .wrap>:nth-child(5){transition-delay:.84s}
+.snap section.panel.here .wrap>:nth-child(n+6){transition-delay:.97s}
+.snap section.panel.joinband.here .wrap>:first-child{transition-delay:.45s}
+html.snap.anim{scroll-snap-type:none}
 @media (max-width:760px){:root{--navh:3.75rem}}
 @media (prefers-reduced-motion:reduce){.h1glow span,.h1glow span::after{animation:none}.h1glow span::after{opacity:.6;transform:none}.ld-dots{animation:none;width:auto}}
 
@@ -787,22 +800,51 @@ html.snap{scroll-snap-type:y mandatory}
   var panels=[].slice.call(home.querySelectorAll('.panel'));
   function sync(){root.classList.toggle('snap',home.classList.contains('on'))}
   addEventListener('hashchange',sync);sync();
-  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,lock=0;
-  // one wheel move = next/previous section (snap alone needs a scroll past halfway); tall sections scroll normally to their edge
+  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,busy=false,animEnd=0,lastWheel=0;
+  function here(){ // the section sitting under the nav gets .here, its content animates in
+    var top=nav.offsetHeight,best=1e9,cur=null;
+    panels.forEach(function(p){var d=Math.abs(p.getBoundingClientRect().top-top);if(d<best){best=d;cur=p}});
+    return cur;
+  }
+  function mark(p){panels.forEach(function(x){x.classList.toggle('here',x===p)})}
+  function stops(){var top=nav.offsetHeight,y=scrollY;
+    var a=panels.map(function(p){return Math.round(p.getBoundingClientRect().top+y-top)});
+    a.push(document.documentElement.scrollHeight-innerHeight);return a} // last stop = footer
+  function glide(t,target){
+    mark(target);
+    if(rm){scrollTo({top:t,behavior:'instant'});return}
+    var y0=scrollY,dy=t-y0,D=1150,s0=performance.now();busy=true;root.classList.add('anim');
+    (function f(now){
+      var k=Math.min((now-s0)/D,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; // ease in-out cubic
+      scrollTo({top:y0+dy*e,behavior:'instant'});
+      if(k<1)requestAnimationFrame(f);else{busy=false;animEnd=performance.now();root.classList.remove('anim')}
+    })(s0);
+  }
+  function go(dir){ // true if we took over the scroll
+    var top=nav.offsetHeight,h=innerHeight,y=scrollY;
+    for(var j=0;j<panels.length;j++){var r=panels[j].getBoundingClientRect();
+      if(r.top<top+2&&r.bottom>h-2&&(dir>0?r.bottom>h+2:r.top<top-2))return false;} // tall section: scroll inside it first
+    var st=stops(),t=dir>0?st.filter(function(v){return v>y+2})[0]:st.filter(function(v){return v<y-2}).pop();
+    if(t===undefined)return false;
+    var i=st.indexOf(t);glide(t,panels[i]||panels[panels.length-1]);return true;
+  }
   addEventListener('wheel',function(e){
     if(!home.classList.contains('on')||e.ctrlKey||Math.abs(e.deltaY)<2)return;
-    var top=nav.offsetHeight,h=innerHeight,dir=e.deltaY>0?1:-1,y=scrollY;
-    for(var j=0;j<panels.length;j++){var r=panels[j].getBoundingClientRect();
-      if(r.top<top+2&&r.bottom>h-2&&(dir>0?r.bottom>h+2:r.top<top-2))return;}
-    var stops=panels.map(function(p){return Math.round(p.getBoundingClientRect().top+y-top)});
-    stops.push(document.documentElement.scrollHeight-h); // footer
-    var t=dir>0?stops.filter(function(v){return v>y+2})[0]:stops.filter(function(v){return v<y-2}).pop();
-    if(t===undefined)return;
-    e.preventDefault();
-    if(performance.now()<lock)return;
-    lock=performance.now()+900;
-    scrollTo({top:t,behavior:rm?'auto':'smooth'});
+    var now=performance.now(),gap=now-lastWheel;lastWheel=now;
+    if(busy){e.preventDefault();return}
+    if(now-animEnd<700&&gap<180){e.preventDefault();return} // trackpad momentum from the last swipe
+    if(go(e.deltaY>0?1:-1))e.preventDefault();
   },{passive:false});
+  addEventListener('keydown',function(e){
+    if(!home.classList.contains('on')||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target||{}).tagName||''))return;
+    var d={ArrowDown:1,PageDown:1,' ':1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||e.shiftKey&&e.key===' ')return;
+    if(busy){e.preventDefault();return}
+    if(go(d))e.preventDefault();
+  });
+  var settle;
+  addEventListener('scroll',function(){if(busy)return;clearTimeout(settle);settle=setTimeout(function(){mark(here())},140)},{passive:true});
+  addEventListener('hashchange',function(){setTimeout(function(){mark(here())},0)});
+  mark(here());
   if(rm)return;
   var queued=false;
   function frame(){
