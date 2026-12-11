@@ -1,7 +1,9 @@
-# Re-runnable: rebuild cards.js, then `python3 holo-build/inject.py` to refresh the inlined script.
-import re,sys
-p='index.html'; s=open(p).read()
-js=open('holo-build/cards.js').read()
+# Re-runnable: rebuild cards.js, then `python holo-build/inject.py` to refresh the inlined script.
+import re,sys,os
+# UTF-8 explicitly: Windows' default codepage can't read the site's ’ and ▾ characters.
+here=os.path.dirname(os.path.abspath(__file__))
+p=os.path.join(here,'..','index.html'); s=open(p,encoding='utf-8').read()
+js=open(os.path.join(here,'cards.js'),encoding='utf-8').read()
 card=lambda role,name:f'<div class="holo" data-name="{name}" data-role="{role}"></div>'
 old_c='<h3 class="lbl">Coaches</h3><div class="g2"><div class="slot person"></div><div class="slot person"></div></div>'
 old_k='<h3 class="lbl">Captains</h3><div class="g2"><div class="slot person"></div><div class="slot person"></div></div>'
@@ -22,5 +24,5 @@ s=re.sub(r'/\* holographic team cards.*?\n(?=</style>)','',s,flags=re.S)
 s=s.replace('</style>',css+'</style>',1)
 s=re.sub(r'<!-- holo-cards:start -->.*?<!-- holo-cards:end -->\n','',s,flags=re.S)
 s=s.replace('</body>','<!-- holo-cards:start -->\n<script>'+js+'</script>\n<!-- holo-cards:end -->\n</body>',1)
-open(p,'w').write(s)
+open(p,'w',encoding='utf-8',newline='\n').write(s)
 print(s.count('class="holo"'), s.count('holo-cards:start'))

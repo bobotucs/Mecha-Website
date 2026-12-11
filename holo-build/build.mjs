@@ -2,6 +2,7 @@
 // vgpu needs prepared ShaderSource modules, so .wgsl goes through its own Vite transform.
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url'; // .pathname gives /C:/... and %20 on Windows
 import { transformWgsl } from '@vgpu/wgsl/loader-vite';
 
 const wgsl = {
@@ -9,7 +10,7 @@ const wgsl = {
   setup(b) {
     b.onLoad({ filter: /\.wgsl$/ }, async ({ path }) => {
       const { code } = await transformWgsl(await readFile(path, 'utf8'), path, { minify: true });
-      return { contents: code, loader: 'js', resolveDir: new URL('.', import.meta.url).pathname };
+      return { contents: code, loader: 'js', resolveDir: fileURLToPath(new URL('.', import.meta.url)) };
     });
   },
 };

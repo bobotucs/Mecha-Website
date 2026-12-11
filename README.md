@@ -20,7 +20,8 @@ Card markup (in the HTML): `<div class="holo" data-name="Name" data-role="Captai
 
 ### Rebuild
 ```bash
-cd holo-build && npm install && node build.mjs && cd .. && python3 holo-build/inject.py
+cd holo-build && npm install && node build.mjs && cd .. && python holo-build/inject.py
+# (use `python3` instead of `python` on macOS/Linux)
 ```
 
 ## Notes
