@@ -1,0 +1,14 @@
+{
+  "name": "robot-build",
+  "private": true,
+  "description": "Builds the Meet the Robot 3D page: shrinks the Onshape GLB for the web and bundles the three.js viewer.",
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^0.22.0",
+    "three": "^0.180.0"
+  }
+}
