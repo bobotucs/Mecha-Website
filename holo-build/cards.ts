@@ -213,6 +213,14 @@ async function mount() {
 
     faces.set(el, { face: face.c, foil: foil.c });
   }
+  // Phones (no hover): a card flips by itself once it is wholly on screen while scrolling.
+  if (t === token && matchMedia('(hover: none)').matches) {
+    const reveal = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.intersectionRatio >= 0.98) { e.target.classList.add('up'); reveal.unobserve(e.target); }
+    }, { threshold: [0.98, 1] });
+    for (const el of faces.keys()) reveal.observe(el);
+    live.push({ dispose() { reveal.disconnect(); } });
+  }
   if (t !== token || !('gpu' in navigator)) return; // no WebGPU: the printed cards stay.
   // One GPU device per card is heavy, so only cards near the viewport run their renderer.
   const io = new IntersectionObserver((entries) => {
@@ -266,7 +274,7 @@ sync();
 // Runs regardless of reduced-motion because it only moves while the user moves it.
 // Mouse: a face-down card flips on its first hover; hovering it again enlarges it and shrinks the
 // rest of its row; with no card hovered the row returns to equal sizes.
-// Touch (phones): one tap flips and enlarges; tap it again or anywhere else to even them out.
+// Touch (phones): cards flip as they scroll fully into view; a tap enlarges, tap again or elsewhere to even them out.
 type Tilt = { x: number; y: number; tx: number; ty: number; s: number; ts: number };
 const tilts = new Map<HTMLElement, Tilt>();
 let raf = 0;

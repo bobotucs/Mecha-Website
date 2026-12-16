@@ -210,28 +210,39 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   if (performance.now() >= lockUntil) go(d);
 });
-let ty = 0, tx = 0, tracking = false; // phones: swipe up/down for the next card
+// Phones: dragging the robot only spins it (the page stays still); a tap on the info card shows the
+// next one (a tap anywhere starts from the intro shot). On the outro shot a swipe up reaches the footer.
+let ty = 0, tx = 0, tracking = false;
 stage.addEventListener('touchstart', (e) => { tracking = inStage(); ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
 stage.addEventListener('touchmove', (e) => { if (tracking && e.cancelable) e.preventDefault(); }, { passive: false });
 stage.addEventListener('touchend', (e) => {
-  if (!tracking) return;
+  if (!tracking || idx !== LAST) return;
   const t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX;
-  if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
-  if (dy > 0 && idx === LAST) { scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); return; }
-  go(dy > 0 ? 1 : -1);
+  if (dy > 40 && dy > Math.abs(dx)) scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
 });
 
-// ---------- pointer: drag sideways to spin (vertical drags still scroll on phones) ----------
-let dragYaw = 0, dragPitch = 0, dragging = false, lastX = 0, lastY = 0;
-stage.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; stage.classList.add('rb-drag'); });
+// ---------- pointer: drag to spin ----------
+let dragYaw = 0, dragPitch = 0, dragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0, downAt = 0;
+stage.addEventListener('pointerdown', (e) => {
+  dragging = true; lastX = downX = e.clientX; lastY = downY = e.clientY; downAt = performance.now();
+  stage.classList.add('rb-drag');
+});
 addEventListener('pointermove', (e) => {
   if (!dragging) return;
   dragYaw -= (e.clientX - lastX) * 0.008;
-  if (e.pointerType === 'mouse') dragPitch = Math.max(-0.5, Math.min(0.6, dragPitch + (e.clientY - lastY) * 0.004));
+  dragPitch = Math.max(-0.5, Math.min(0.6, dragPitch + (e.clientY - lastY) * (e.pointerType === 'mouse' ? 0.004 : 0.005)));
   lastX = e.clientX; lastY = e.clientY;
 });
 const endDrag = () => { dragging = false; stage.classList.remove('rb-drag'); };
-addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+addEventListener('pointerup', (e) => {
+  const wasDown = dragging; endDrag();
+  if (!wasDown || e.pointerType !== 'touch' || !inStage()) return;
+  const tap = Math.hypot(e.clientX - downX, e.clientY - downY) < 12 && performance.now() - downAt < 450;
+  if (!tap) return;
+  const onCard = (e.target as Element).closest?.('.rb-card[data-rel="0"]');
+  if (onCard || idx === 0) go(1);
+});
+addEventListener('pointercancel', endDrag);
 
 // ---------- PEGASUS: nanotech name, assembled dot by dot ----------
 const nctx = nameCanvas.getContext('2d')!;
