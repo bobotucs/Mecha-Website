@@ -500,6 +500,15 @@ footer.foot{padding:3.5rem 0 2.5rem;text-align:left;background:#050A1A;border-to
 @media (max-width:760px){:root{--navh:3.75rem}}
 @media (prefers-reduced-motion:reduce){.h1glow span,.h1glow span::after{animation:none}.h1glow span::after{opacity:.6;transform:none}.ld-dots{animation:none;width:auto}}
 
+/* portfolio content: text inside program/info cards */
+.pcard p{position:relative;z-index:1;margin:.7rem 0 0;font-size:.92rem;line-height:1.65;color:#E6E9EE}
+.pcard .ptag{margin-bottom:.35rem}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+.g3 .pcard{min-height:210px;justify-content:flex-start}
+.statrow+.statrow{margin-top:1.75rem}
+.statrow b i{font-style:normal}
+.goals{margin-top:1.75rem}
+
 /* meet the robot: 3D stage stays pinned while the cards scroll over it (robot/robot.js drives it) */
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 section.rb{padding:0}
@@ -630,7 +639,7 @@ section.rb{padding:0}
       <p class="statement">We are <span class="hi">Mechatronics 13368</span>, an <span class="hi">all-girls</span> FTC team from The Young Women’s Leadership School of Astoria.</p>
       <div class="cols2">
         <p>We want to inspire other girls to pursue STEM when it is such a male-dominated field, and show them that it is possible.</p>
-        <p>Each season we design, build, and program a robot to compete in FIRST Tech Challenge. Along the way we practice engineering, coding, teamwork, and leadership, and we share what we learn with our community so more girls can see themselves in this work.</p>
+        <p>Our mission this BIOBUZZ season is to expand FIRST to NYC youth and to keep Mechatronics strong through teaching, mentorship, and continuous recruiting.</p>
       </div>
       <a class="cta" href="#meet-the-team">Meet the team</a></div></section>
     <section class="alt panel"><div class="wrap"><div class="num" aria-hidden="true">02</div><h2>Our goal</h2><p class="statement sm">Make STEM accessible for all communities.</p><a class="cta" href="#our-story">Read our goal</a></div></section>
@@ -649,10 +658,20 @@ section.rb{padding:0}
 
 
   <div data-view="our-story">
-    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Our story</h2><div class="photo"></div></div></section>
-    <section class="alt"><div class="wrap"><div class="slot"></div></div></section>
+    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Our story</h2>
+      <p class="statement sm">Since <span class="hi">2017</span>, Mechatronics has grown from a school robotics team into a year-round STEM program for girls in NYC and beyond.</p>
+      <div class="cols2">
+        <p>We are an all-girls FIRST Tech Challenge team from The Young Women’s Leadership School of Astoria. New members find us through our lunch expos and the flyers we put up around school, and this year more than 15 new members joined.</p>
+        <p>Every rookie goes through our annual intensives, where they explore both engineering and outreach before choosing their role. Senior members pass down everything they know, from CAD to running outreach, so each class can teach the next.</p>
+      </div></div></section>
+    <section class="alt"><div class="wrap"><h3 class="lbl">Long-running programs</h3>
+      <div class="statrow"><div><b><i data-count="8">8</i></b><span>Years of hackathons</span></div><div><b><i data-count="8">8</i></b><span>Years of intensives</span></div><div><b><i data-count="6">6</i></b><span>Years of STEM panels</span></div><div><b><i data-count="4">4</i></b><span>Years with Amplify Her</span></div></div>
+      <div class="statrow"><div><b><i data-count="3">3</i></b><span>Years of international classes</span></div><div><b><i data-count="3">3</i></b><span>Years of our FLL team</span></div><div><b><i data-count="3">3</i></b><span>Years of NYU mentorship</span></div><div><b><i data-count="15">15</i>+</b><span>New members this year</span></div></div>
+    </div></section>
+    <section><div class="wrap"><h2>How we sustain our team</h2><div class="g3"><div class="slot pcard"><small class="ptag">Recruiting</small><b>Lunch expos</b><p>In the off-season we host lunch expos to get high schoolers interested in robotics, and we visit middle school students to talk about our Legotronics team.</p></div><div class="slot pcard"><small class="ptag">Training</small><b>Intensives</b><p>Rookies explore engineering and outreach during our annual intensives, then lock in the role they will grow into over the next few years.</p></div><div class="slot pcard"><small class="ptag">Learning</small><b>Cornell Tech classes</b><p>Every school year the team takes classes at Cornell Tech, going deeper on robotics topics than we could teach on our own.</p></div><div class="slot pcard"><small class="ptag">Mentorship</small><b>Peer mentorship</b><p>Senior members and former captains come back to teach rookies, whether that is learning CAD or starting an outreach project.</p></div><div class="slot pcard"><small class="ptag">Rookie project</small><b>Soil Swiper</b><p>Our rookies design the Soil Swiper, an eco-friendly bot that plants seeds evenly and sweeps loose dirt over them to protect them from sun and birds.</p></div><div class="slot pcard"><small class="ptag">Organization</small><b>Weekly meetings</b><p>Every Monday we go over each person’s tasks and progress, and a shared Gantt chart keeps our deadlines and goals on track.</p></div></div></div></section>
     <section><div class="wrap"><h2>Our goal</h2>
       <p class="statement sm">Our goal as an FTC team is to make STEM accessible for all communities, especially underserved and underprivileged communities.</p>
+      <ul class="rb-facts goals"><li>Bring STEM to underserved and underprivileged communities</li><li>Teach STEM internationally</li><li>Make it to Worlds!</li></ul>
       <div class="cols2">
         <p>We hope that with our drive and passion, we can bring our love for STEM and for helping our community, and <span class="hi">INSPIRE</span> other people to follow in our footsteps.</p>
         <p>We want to pave the way for young girls, especially minority girls, given that we are a predominantly women of color team.</p>
@@ -663,9 +682,20 @@ section.rb{padding:0}
   <div data-view="our-programs">
     <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Our programs</h2>
       <div class="progs">
-        <div class="slot pcard pmain"><svg class="pgears" viewBox="0 0 220 160" aria-hidden="true"><g class="g1"><animateTransform attributeName="transform" type="rotate" from="0 80 85" to="360 80 85" dur="26s" repeatCount="indefinite"/><circle cx="80" cy="85" r="46" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="12.05 12.05"/><circle cx="80" cy="85" r="34" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="85" r="10" fill="none" stroke="currentColor" stroke-width="3"/></g><g class="g2"><animateTransform attributeName="transform" type="rotate" from="360 164 50" to="0 164 50" dur="17s" repeatCount="indefinite"/><circle cx="164" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="12" stroke-dasharray="11 11"/><circle cx="164" cy="50" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="164" cy="50" r="6" fill="none" stroke="currentColor" stroke-width="3"/></g></svg><small class="ptag">FIRST LEGO League</small><b>LEGOTRONICS</b><div class="skl"><i></i><i></i><i></i></div></div>
-        <div class="slot pcard pside"><small class="ptag">Middle school</small><b>Coding club</b><div class="skl"><i></i><i></i></div></div>
+        <div class="slot pcard pmain"><svg class="pgears" viewBox="0 0 220 160" aria-hidden="true"><g class="g1"><animateTransform attributeName="transform" type="rotate" from="0 80 85" to="360 80 85" dur="26s" repeatCount="indefinite"/><circle cx="80" cy="85" r="46" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="12.05 12.05"/><circle cx="80" cy="85" r="34" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="85" r="10" fill="none" stroke="currentColor" stroke-width="3"/></g><g class="g2"><animateTransform attributeName="transform" type="rotate" from="360 164 50" to="0 164 50" dur="17s" repeatCount="indefinite"/><circle cx="164" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="12" stroke-dasharray="11 11"/><circle cx="164" cy="50" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="164" cy="50" r="6" fill="none" stroke="currentColor" stroke-width="3"/></g></svg><small class="ptag">FIRST LEGO League</small><b>LEGOTRONICS</b><p>Legotronics is the all-girls middle school FLL team we founded. We run weekly after-school meetings to mentor students and fuel their passion for STEM.</p></div>
+        <div class="slot pcard pside"><small class="ptag">Elementary &amp; middle school</small><b>STEM workshops</b><p>Hands-on lessons at local schools, from holiday cards made with copper tape to a Python curriculum.</p></div>
       </div>
+    </div></section>
+    <section class="alt"><div class="wrap"><h3 class="lbl">Our impact</h3>
+      <div class="statrow"><div><b><i data-count="2000">2000</i>+</b><span>Students directly impacted</span></div><div><b><i data-count="5000">5000</i>+</b><span>People inspired</span></div><div><b><i data-count="40">40</i>+</b><span>Organizations that taught us</span></div><div><b><i data-count="500">500</i>K+</b><span>Reach on socials</span></div></div>
+    </div></section>
+    <section><div class="wrap"><h2>Outreach</h2><div class="g3"><div class="slot pcard"><small class="ptag">Global</small><b>International classes</b><p>In-person and virtual STEM curriculum with schools in Tibet, Colombia, Afghanistan, Ecuador, and Bangladesh, taught in participants’ own languages, including Spanish and Dari.</p></div><div class="slot pcard"><small class="ptag">Girls Inc.</small><b>Electrical workshops</b><p>Introductory electrical engineering workshops across Girls Inc. locations, with a 50% increase in youth interest in STEM.</p></div><div class="slot pcard"><small class="ptag">Mentoring</small><b>NOX &amp; CheetahX</b><p>We mentor rookie team NOX and second-year team CheetahX in robot design, manufacturing, and outreach so they can build systems that last.</p></div><div class="slot pcard"><small class="ptag">Ambassadors</small><b>FIRSTLikeAGirl</b><p>FIRSTLikeAGirl chose us as ambassadors. We connect with other ambassador teams to raise awareness of women in STEM.</p></div><div class="slot pcard"><small class="ptag">Open source</small><b>Mecha Open Source</b><p>An outreach-focused hub where teams collaborate, share their portfolios, and find mentors or teams to mentor.</p></div><div class="slot pcard"><small class="ptag">Community</small><b>Events &amp; panels</b><p>Robot demos and workshops at Christodora’s Founders Gala and the MacroMinds symposium, and STEM panels with professionals through Etre Girls, including Mel Robbins.</p></div></div></div></section>
+    <section class="alt"><div class="wrap"><h2>Partnerships</h2>
+      <div class="rlink">Cornell Tech STEM Center <em>Classes &amp; space</em></div>
+      <div class="rlink">NYU UltraViolet <em>Engineering &amp; outreach mentorship</em></div>
+      <div class="rlink">NYC Mayor’s Office <em>STEM curriculum</em></div>
+      <div class="rlink">NY Governor’s Office <em>STEM across New York State</em></div>
+      <div class="rlink">Etre Girls <em>STEM panels</em></div>
     </div></section>
   </div>
 
@@ -682,9 +712,9 @@ section.rb{padding:0}
       </div>
       <div class="rb-steps">
         <div class="rb-step"></div>
-        <article class="rb-step" data-part="drivetrain"><div class="rb-card"><p class="rb-k">01 / 03</p><h3>Drivetrain</h3><p>Pegasus rolls on four mecanum wheels. Their angled rollers let it drive sideways and diagonally as easily as forward, so it can line up a shot without turning around.</p><ul class="rb-facts"><li>4 &times; goBILDA 104mm mecanum wheels</li><li>One motor per wheel</li><li>9-tooth pinion to 108-tooth gear (12:1)</li></ul></div></article>
-        <article class="rb-step" data-part="intake"><div class="rb-card"><p class="rb-k">02 / 03</p><h3>Intake</h3><p>Across the front, spinning intake wheels sweep balls off the floor and funnel them to the middle. Rows of soft compliant wheels then carry each ball up and back through the robot toward the shooter.</p><ul class="rb-facts"><li>3 spinning intake wheels + vectored side wheels</li><li>Compliant &amp; squish wheel ramp</li><li>Chain and belt driven</li></ul></div></article>
-        <article class="rb-step" data-part="shooter"><div class="rb-card"><p class="rb-k">03 / 03</p><h3>Shooter</h3><p>Up top, a flywheel launches each ball toward the goal. A servo turns a large sector gear to tilt the hood, changing the launch angle for near and far shots.</p><ul class="rb-facts"><li>72mm flywheel on top</li><li>Servo-adjusted hood (31T to 247T gear)</li><li>Hood pivots on the flywheel axle</li></ul></div></article>
+        <article class="rb-step" data-part="drivetrain"><div class="rb-card"><p class="rb-k">01 / 03</p><h3>Drivetrain</h3><p>A custom parallel-plate drivetrain on four mecanum wheels gives Pegasus smooth movement in any direction. Each 6,000 RPM motor drives a 9-tooth gear into a 108-tooth gear, a 12:1 reduction to about 500 RPM for more torque.</p><ul class="rb-facts"><li>4 &times; mecanum wheels, 12:1 gear drive</li><li>Pocketed plates: 65% lighter</li><li>4-bar odometry for autonomous</li><li>12 &times; 14 &times; 14 in frame</li></ul></div></article>
+        <article class="rb-step" data-part="intake"><div class="rb-card"><p class="rb-k">02 / 03</p><h3>Intake</h3><p>A passive, spring-loaded intake and indexer moves nectar and pollen through four stages up to the shooter. Vector wheels grab game elements even in tight corners, and soft 15A Gecko wheels grip them on the way up.</p><ul class="rb-facts"><li>4-stage spring-loaded indexer</li><li>Custom 2:1 step-up gearbox</li><li>De-flowering mechanism</li><li>Color sensor counts game pieces</li></ul></div></article>
+        <article class="rb-step" data-part="shooter"><div class="rb-card"><p class="rb-k">03 / 03</p><h3>Shooter</h3><p>A 360° turret keeps the shooter aimed at the goal while Pegasus moves. From the robot’s position, the code picks the right flywheel speed and hood angle, and a PIDF controller holds the speed steady.</p><ul class="rb-facts"><li>360° turret on an X-contact bearing</li><li>Servo-adjustable hood</li><li>Weighted flywheel for faster spin-up</li><li>Auto-aim with pinpoint localization</li></ul></div></article>
         <div class="rb-step"></div>
       </div>
     </section>
@@ -692,8 +722,23 @@ section.rb{padding:0}
 
 
   <div data-view="sponsors">
-    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Sponsors</h2><div class="slot"></div></div></section>
-    <section class="alt"><div class="wrap"><h2>Our partners</h2><h3 class="lbl">Platinum</h3><div class="two"><a class="slot spons big" href="https://www.amplifyherfoundation.org/" target="_blank" rel="noopener noreferrer"><span class="amp" role="img" aria-label="Amplify Her Foundation"></span></a><div class="slot" style="min-height:170px"></div></div><h3 class="lbl" style="margin:2rem 0 1.25rem">Supporters</h3><div class="grid"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div><div class="reach"><p class="lbl">Become a sponsor</p><div class="mail"><a class="mailtxt" href="mailto:robotics@tywls-astoria.org">robotics@tywls-astoria.org</a><button type="button" class="copybtn" data-copy="robotics@tywls-astoria.org">Copy</button></div></div></div></section>
+    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Sponsors</h2>
+      <div class="spot"><div class="spot-in"><span class="ring r1" aria-hidden="true"></span>
+        <p class="kick">Platinum partner</p>
+        <a class="spotlogo" href="https://www.amplifyherfoundation.org/" target="_blank" rel="noopener noreferrer"><span class="amp" role="img" aria-label="Amplify Her Foundation website"></span></a>
+        <a class="visit" href="https://www.amplifyherfoundation.org/" target="_blank" rel="noopener noreferrer">Visit Amplify Her ↗</a>
+      </div></div>
+    </div></section>
+    <section class="alt"><div class="wrap"><h2>How Amplify Her helps us</h2>
+      <p class="statement sm">A partner of our school for <span class="hi">4 years</span>, Amplify Her supports Mechatronics through sponsorships and events.</p>
+      <div class="statrow"><div><b>$<i data-count="100">100</i>K+</b><span>Grant this season</span></div><div><b><i data-count="4">4</i></b><span>Years of partnership</span></div></div>
+      <div class="cols2">
+        <p>This season Amplify Her granted our team more than $100,000. That support gave us the resources we needed to build our robot, Pegasus.</p>
+        <p>Their generosity has played a vital role in strengthening our team, and their events help us reach more students and grow the next generation of Mechatronics.</p>
+      </div>
+      <a class="cta" href="https://www.amplifyherfoundation.org/mechatronics" target="_blank" rel="noopener noreferrer">Our team on Amplify Her ↗</a>
+      <div class="reach"><p class="lbl">Become a sponsor</p><div class="mail"><a class="mailtxt" href="mailto:robotics@tywls-astoria.org">robotics@tywls-astoria.org</a><button type="button" class="copybtn" data-copy="robotics@tywls-astoria.org">Copy</button></div></div>
+    </div></section>
   </div>
 
   <div data-view="newsletter">
@@ -702,7 +747,7 @@ section.rb{padding:0}
   </div>
 
   <div data-view="donate">
-    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Donate</h2><div class="two"><div class="slot"></div><div class="slot"></div></div><div class="reach"><p class="lbl">Questions about donating? Email us</p><div class="mail"><a class="mailtxt" href="mailto:robotics@tywls-astoria.org">robotics@tywls-astoria.org</a><button type="button" class="copybtn" data-copy="robotics@tywls-astoria.org">Copy</button></div></div></div></section>
+    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Donate</h2><div class="two"><div class="slot pcard"><small class="ptag">Funding</small><b>How we’re funded</b><p>Mechatronics runs on internal school funds, team-led community fundraising events, and our partnership with Amplify Her. Our fundraisers also get younger kids interested in joining the team.</p></div><div class="slot pcard"><small class="ptag">Your support</small><b>Where it goes</b><p>Donations help pay for robot parts, our yearly Cornell Tech classes, and the outreach workshops we run in NYC and around the world.</p></div></div><div class="reach"><p class="lbl">Questions about donating? Email us</p><div class="mail"><a class="mailtxt" href="mailto:robotics@tywls-astoria.org">robotics@tywls-astoria.org</a><button type="button" class="copybtn" data-copy="robotics@tywls-astoria.org">Copy</button></div></div></div></section>
     <section class="alt"><div class="wrap"><h3 class="lbl">Where your support goes</h3><div class="bars">
       <div class="bar" data-pct="78"><span>Cornell Tech classes</span><i></i></div>
       <div class="bar" data-pct="68"><span>Robot parts</span><i></i></div>
