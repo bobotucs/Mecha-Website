@@ -19,6 +19,8 @@ const loadEl = stage.querySelector<HTMLElement>('.rb-load')!;
 const loadPct = loadEl.querySelector<HTMLElement>('.rb-load-pct')!;
 const loadBar = loadEl.querySelector<HTMLElement>('.rb-load-bar')!;
 const steps = [...view.querySelectorAll<HTMLElement>('.rb-step')];
+const parts = steps.map((s) => s.dataset.part ?? 'hero');
+const nav = document.querySelector<HTMLElement>('.nav')!;
 declare const __GLB_VERSION__: string; // set by build.mjs
 const MODEL_URL = new URL('pegasus.glb?v=' + __GLB_VERSION__, (document.currentScript as HTMLScriptElement | null)?.src ?? location.href).href;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -162,26 +164,65 @@ function buildKeys() {
   const deg = Math.PI / 180;
   const whole = robotBox.getCenter(new Vector3()), heroK = camera.aspect < 0.8 ? 1.0 : 1.2;
   const dt = union(...FOCUS.drivetrain), it = union(...FOCUS.intake), sh = union(...FOCUS.shooter);
-  keys = [
-    { target: whole, yaw: -50 * deg, pitch: 18 * deg, dist: fit(robotBox, heroK), shift: 0 },
-    { target: dt.getCenter(new Vector3()), yaw: -28 * deg, pitch: 12 * deg, dist: fit(dt, 1.3), shift: 1 },
-    { target: it.getCenter(new Vector3()), yaw: -118 * deg, pitch: 22 * deg, dist: fit(it, 1.0), shift: 1 },
-    { target: sh.getCenter(new Vector3()), yaw: 145 * deg, pitch: 32 * deg, dist: fit(sh, 1.05), shift: 1 },
-    { target: whole, yaw: 310 * deg, pitch: 16 * deg, dist: fit(robotBox, heroK), shift: 0 },
-  ];
+  const shot: Record<string, Key> = {
+    hero: { target: whole, yaw: -50 * deg, pitch: 18 * deg, dist: fit(robotBox, heroK), shift: 0 },
+    drivetrain: { target: dt.getCenter(new Vector3()), yaw: -28 * deg, pitch: 12 * deg, dist: fit(dt, 1.3), shift: 1 },
+    intake: { target: it.getCenter(new Vector3()), yaw: -118 * deg, pitch: 22 * deg, dist: fit(it, 1.0), shift: 1 },
+    shooter: { target: sh.getCenter(new Vector3()), yaw: 145 * deg, pitch: 32 * deg, dist: fit(sh, 1.05), shift: 1 },
+    outro: { target: whole, yaw: 310 * deg, pitch: 16 * deg, dist: fit(robotBox, heroK), shift: 0 },
+  };
+  keys = parts.map((part) => shot[part] ?? shot.hero); // a part's 3 cards share one shot: the camera holds while they slide
 }
 
 // ---------- scroll → story position ----------
-function storyPos(): { p: number; vis: number[] } {
-  const vh = innerHeight, mid = vh / 2;
-  const centers = steps.map((s) => { const r = s.getBoundingClientRect(); return r.top + r.height / 2 - mid; });
-  const vis = steps.map((s, i) => { const h = s.getBoundingClientRect().height; return Math.max(0, 1 - Math.abs(centers[i]) / (h * 0.42)); });
-  if (centers[0] >= 0) return { p: 0, vis };
+function storyPos(): { p: number; centers: number[]; heights: number[] } {
+  const vh = innerHeight, mid = vh / 2, rects = steps.map((s) => s.getBoundingClientRect());
+  const centers = rects.map((r) => r.top + r.height / 2 - mid), heights = rects.map((r) => r.height);
+  if (centers[0] >= 0) return { p: 0, centers, heights };
   for (let i = 0; i < centers.length - 1; i++) {
-    if (centers[i] <= 0 && centers[i + 1] >= 0) return { p: i + -centers[i] / (centers[i + 1] - centers[i]), vis };
+    if (centers[i] <= 0 && centers[i + 1] >= 0) return { p: i + -centers[i] / (centers[i + 1] - centers[i]), centers, heights };
   }
-  return { p: centers.length - 1, vis };
+  return { p: centers.length - 1, centers, heights };
 }
+
+// ---------- one wheel move / key press = next card (phones snap natively via CSS) ----------
+let busy = false, animEnd = 0, lastWheel = 0;
+function stops() {
+  const top = nav.offsetHeight, y = scrollY;
+  const a = steps.map((s) => Math.round(s.getBoundingClientRect().top + y - top));
+  a.push(document.documentElement.scrollHeight - innerHeight); // then the footer
+  return a;
+}
+function glide(t: number) {
+  const html = document.documentElement;
+  if (reduced.matches) { scrollTo({ top: t, behavior: 'instant' }); return; }
+  const y0 = scrollY, dy = t - y0, D = 850, s0 = performance.now();
+  busy = true; html.classList.add('anim');
+  const f = (n: number) => {
+    const k = Math.min((n - s0) / D, 1), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    scrollTo({ top: y0 + dy * e, behavior: 'instant' });
+    if (k < 1) requestAnimationFrame(f); else { busy = false; animEnd = performance.now(); html.classList.remove('anim'); }
+  };
+  requestAnimationFrame(f);
+}
+function step(dir: number) {
+  const y = scrollY, st = stops();
+  const t = dir > 0 ? st.find((v) => v > y + 2) : [...st].reverse().find((v) => v < y - 2);
+  if (t === undefined) return false; // past the footer: the site's end-of-page transition takes over
+  glide(t); return true;
+}
+addEventListener('wheel', (e) => {
+  if (!active || e.ctrlKey || Math.abs(e.deltaY) < 2) return;
+  const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+  if (busy || (now - animEnd < 600 && gap < 160)) { e.preventDefault(); return; } // ignore trackpad momentum
+  if (step(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+}, { passive: false });
+addEventListener('keydown', (e) => {
+  if (!active || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target as HTMLElement)?.tagName ?? '')) return;
+  const d = ({ ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 } as Record<string, number>)[e.key];
+  if (!d || (e.shiftKey && e.key === ' ')) return;
+  if (busy || step(d)) e.preventDefault();
+});
 
 // ---------- pointer: drag sideways to spin (vertical drags still scroll on phones) ----------
 let dragYaw = 0, dragPitch = 0, dragging = false, lastX = 0, lastY = 0;
@@ -285,8 +326,13 @@ function angleLerp(a: number, b: number, f: number) { let d = (b - a) % (Math.PI
 function frame(now: number) {
   raf = requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-  const { p, vis } = storyPos();
-  steps.forEach((s, i) => s.style.setProperty('--vis', vis[i].toFixed(3)));
+  const { p, centers, heights } = storyPos();
+  // flashcards: each card stays put on screen and slides sideways as its step scrolls past
+  steps.forEach((s, i) => {
+    const d = Math.max(-1.5, Math.min(1.5, centers[i] / heights[i])), o = clamp01(1 - Math.abs(d) * 1.4);
+    s.style.setProperty('--dx', d.toFixed(4)); s.style.setProperty('--dy', (-centers[i]).toFixed(1)); s.style.setProperty('--o', o.toFixed(3));
+    s.style.pointerEvents = o > 0.1 ? '' : 'none';
+  });
   const hero = clamp01(1 - p) + clamp01(p - (steps.length - 2));
   stage.style.setProperty('--hero', clamp01(1 - p).toFixed(3));
   if (loadState !== 'ready' || !keys.length) return;
@@ -321,7 +367,12 @@ function frame(now: number) {
 
   // highlight the mechanism for the current card, ghost the rest
   const weight: Record<string, number> = {};
-  ['drivetrain', 'intake', 'shooter'].forEach((name, k) => { const w = clamp01(1 - Math.abs(p - (k + 1)) * 1.6); for (const g of FOCUS[name]) weight[g] = Math.max(weight[g] ?? 0, w); });
+  for (const part of Object.keys(FOCUS)) { // stays lit across all of that part's cards
+    const lo = parts.indexOf(part), hi = parts.lastIndexOf(part);
+    if (lo < 0) continue;
+    const w = clamp01(1 - Math.max(0, lo - p, p - hi) * 1.6);
+    for (const g of FOCUS[part]) weight[g] = Math.max(weight[g] ?? 0, w);
+  }
   const story = clamp01(Math.min(p, steps.length - 1 - p) * 1.6); // 0 in hero/outro, 1 between cards
   const pulse = 0.5 + 0.5 * Math.sin(now / 320);
   for (const [name, parts] of groups) {
@@ -342,7 +393,7 @@ function run() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 function pause() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 // Opening the page replays the reveal; switching browser tabs only pauses it.
 function open() {
-  active = true; resize();
+  active = true; resize(); document.documentElement.classList.add('rb-snap');
   if (loadState === 'idle') void load();
   revealStart = -1; nameStart = -1; nameDone = false; orbit = 0; dragYaw = 0; dragPitch = 0;
   drawName(-1);
@@ -352,7 +403,7 @@ function open() {
 function sync() {
   const on = view.classList.contains('on');
   if (on && !active) open();
-  else if (!on && active) { active = false; pause(); }
+  else if (!on && active) { active = false; pause(); document.documentElement.classList.remove('rb-snap', 'anim'); }
 }
 addEventListener('hashchange', () => setTimeout(sync, 0));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (active) run(); });

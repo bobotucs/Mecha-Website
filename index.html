@@ -529,9 +529,11 @@ section.rb{padding:0}
 .rb-fallback{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,85vw);margin:0;text-align:center;color:var(--grey)}
 .rb-nogl .rb-fallback,.rb-failed .rb-fallback{display:block}
 .rb-nogl + .rb-steps .rb-card{opacity:1;transform:none} /* no 3D loop to fade them in */
-.rb-steps{position:relative;margin-top:calc(var(--navh) - 100svh);pointer-events:none}
+.rb-steps{position:relative;margin-top:calc(var(--navh) - 100svh);pointer-events:none;overflow-x:clip} /* sliding cards never widen the page */
 .rb-step{min-height:calc(100svh - var(--navh));display:flex;align-items:center}
-.rb-card{pointer-events:auto;width:min(430px,calc(100vw - 2.5rem));margin-left:max(1.25rem,calc((100vw - 1120px) / 2 + 1.25rem));padding:1.5rem 1.6rem 1.6rem;background:rgba(5,10,26,.82);backdrop-filter:blur(6px);border:1px solid var(--line);border-left:4px solid var(--blue);opacity:var(--vis,0);transform:translateY(calc((1 - var(--vis,0)) * 40px))}
+.rb-card{pointer-events:auto;width:min(430px,calc(100vw - 2.5rem));margin-left:max(1.25rem,calc((100vw - 1120px) / 2 + 1.25rem));padding:1.5rem 1.6rem 1.6rem;background:rgba(5,10,26,.82);backdrop-filter:blur(6px);border:1px solid var(--line);border-left:4px solid var(--blue);opacity:var(--o,0);transform:translate(calc(var(--dx,1) * 70vw),calc(var(--dy,0) * 1px))}
+html.rb-snap{scroll-snap-type:y mandatory}html.rb-snap.anim{scroll-snap-type:none}
+.rb-snap .rb-step{scroll-snap-align:start;scroll-snap-stop:always}.rb-snap footer{scroll-snap-align:end}
 .rb-k{margin:0 0 .5rem;font:700 .7rem var(--mono);letter-spacing:.35em;color:var(--blue)}
 .rb-card h3{margin:0 0 .75rem;font:400 clamp(2.2rem,5vw,3.4rem)/.95 var(--display);letter-spacing:.04em;text-transform:uppercase}
 .rb-card p{margin:0 0 1rem;font-size:.95rem;line-height:1.7;color:#E6E9EE}
@@ -539,7 +541,7 @@ section.rb{padding:0}
 .rb-facts li{position:relative;padding-left:1.1rem;font:700 .74rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
 .rb-facts li::before{content:"";position:absolute;left:0;top:.45em;width:6px;height:6px;background:var(--blue);transform:rotate(45deg)}
 @media (max-width:760px){.rb-step{align-items:flex-end;padding-bottom:4.5rem}.rb-card{margin:0 auto;padding:1.1rem 1.2rem 1.2rem}.rb-card p{font-size:.88rem;line-height:1.6}.rb-head{top:1rem}}
-@media (prefers-reduced-motion:reduce){.rb-card{transform:none}}
+
 
 /* end of page: "keep scrolling" bar, then the halves close and reopen on the next page */
 .nx{position:fixed;left:50%;bottom:calc(1.1rem + env(safe-area-inset-bottom,0px));z-index:46;display:grid;justify-items:center;gap:.55rem;padding:.8rem 1.1rem;background:rgba(5,10,26,.92);border:1px solid var(--line);
@@ -648,14 +650,10 @@ section.rb{padding:0}
 
 
   <div data-view="meet-the-team">
-    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Meet the team</h2><h3 class="lbl">Captains</h3><div class="holos"><div class="holo" data-name="Captain name" data-role="Captain"></div><div class="holo" data-name="Captain name" data-role="Captain"></div></div><p class="holo-hint"><span class="fine">Hover a card to flip it, hover again to zoom in</span><span class="coarse">Tap a card to zoom in</span></p></div></section>
-    <section class="alt"><div class="wrap"><h3 class="lbl">Members</h3><div class="holos"><div class="holo" data-name="Member name" data-role="Member" data-photo="none"></div><div class="holo" data-name="Member name" data-role="Member" data-photo="none"></div><div class="holo" data-name="Member name" data-role="Member" data-photo="none"></div><div class="holo" data-name="Member name" data-role="Member" data-photo="none"></div><div class="holo" data-name="Member name" data-role="Member" data-photo="none"></div><div class="holo" data-name="Member name" data-role="Member" data-photo="none"></div></div></div></section>
-    <section><div class="wrap"><h3 class="lbl">Coaches</h3><div class="holos"><div class="holo" data-name="Coach name" data-role="Coach"></div><div class="holo" data-name="Coach name" data-role="Coach"></div></div></div></section>
-    <section class="alt"><div class="wrap"><h3 class="lbl">Mentors</h3><div class="holos"><div class="holo" data-name="Mentor name" data-role="Mentor" data-photo="none"></div><div class="holo" data-name="Mentor name" data-role="Mentor" data-photo="none"></div><div class="holo" data-name="Mentor name" data-role="Mentor" data-photo="none"></div><div class="holo" data-name="Mentor name" data-role="Mentor" data-photo="none"></div></div></div></section>
+    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Meet the team</h2><h3 class="lbl">Coaches</h3><div class="holos"><div class="holo" data-name="Andreas J." data-role="Coach" data-title="Head Coach" data-photo="team/andreas.jpg"></div><div class="holo" data-name="Felix W." data-role="Coach" data-title="Coach" data-photo="team/felix.jpg"></div><div class="holo" data-name="Sam L." data-role="Coach" data-title="Coach" data-photo="team/sam.jpg"></div></div><p class="holo-hint"><span class="fine">Hover a card to flip it, hover again to zoom in</span><span class="coarse">Tap a card to zoom in</span></p></div></section>
+    <section class="alt"><div class="wrap"><h3 class="lbl">Members</h3><div class="holos"><div class="holo" data-name="Arayna" data-role="Member" data-title="Project Manager" data-photo="team/arayna.jpg"></div><div class="holo" data-name="Safa T." data-role="Member" data-title="Captain" data-photo="team/safa.jpg"></div><div class="holo" data-name="Melody B." data-role="Member" data-title="Design Lead" data-photo="team/melody.jpg"></div><div class="holo" data-name="Maryam S." data-role="Member" data-title="Mechanical" data-photo="team/maryam.jpg"></div><div class="holo" data-name="Rachel J." data-role="Member" data-title="Outreach Lead" data-photo="team/rachel.jpg"></div><div class="holo" data-name="Katerina P." data-role="Member" data-title="Communication" data-photo="team/katerina.jpg"></div><div class="holo" data-name="Elanie S." data-role="Member" data-title="Assembly" data-photo="team/elanie.jpg"></div><div class="holo" data-name="Maryan B." data-role="Member" data-title="Documentation" data-photo="team/maryan.jpg"></div><div class="holo" data-name="Erica A." data-role="Member" data-title="Documentation" data-photo="team/erica.jpg"></div></div></div></section>
+    <section><div class="wrap"><h3 class="lbl">Mentors</h3><div class="holos"><div class="holo" data-name="Mohammed A." data-role="Mentor" data-title="Mentor" data-photo="team/mohammed.jpg"></div><div class="holo" data-name="Abdullah L." data-role="Mentor" data-title="Mentor" data-photo="team/abdullah.jpg"></div><div class="holo" data-name="Derrik" data-role="Mentor" data-title="Mentor" data-photo="team/derrik.jpg"></div></div></div></section>
   </div>
-
-
-
 
   <div data-view="our-story">
     <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Our story</h2>
@@ -711,11 +709,17 @@ section.rb{padding:0}
         <p class="rb-fallback">The 3D robot couldn't load here. Scroll on for the tour.</p>
       </div>
       <div class="rb-steps">
-        <div class="rb-step"></div>
-        <article class="rb-step" data-part="drivetrain"><div class="rb-card"><p class="rb-k">01 / 03</p><h3>Drivetrain</h3><p>A custom parallel-plate drivetrain on four mecanum wheels gives Pegasus smooth movement in any direction. Each 6,000 RPM motor drives a 9-tooth gear into a 108-tooth gear, a 12:1 reduction to about 500 RPM for more torque.</p><ul class="rb-facts"><li>4 &times; mecanum wheels, 12:1 gear drive</li><li>Pocketed plates: 65% lighter</li><li>4-bar odometry for autonomous</li><li>12 &times; 14 &times; 14 in frame</li></ul></div></article>
-        <article class="rb-step" data-part="intake"><div class="rb-card"><p class="rb-k">02 / 03</p><h3>Intake</h3><p>A passive, spring-loaded intake and indexer moves nectar and pollen through four stages up to the shooter. Vector wheels grab game elements even in tight corners, and soft 15A Gecko wheels grip them on the way up.</p><ul class="rb-facts"><li>4-stage spring-loaded indexer</li><li>Custom 2:1 step-up gearbox</li><li>De-flowering mechanism</li><li>Color sensor counts game pieces</li></ul></div></article>
-        <article class="rb-step" data-part="shooter"><div class="rb-card"><p class="rb-k">03 / 03</p><h3>Shooter</h3><p>A 360° turret keeps the shooter aimed at the goal while Pegasus moves. From the robot’s position, the code picks the right flywheel speed and hood angle, and a PIDF controller holds the speed steady.</p><ul class="rb-facts"><li>360° turret on an X-contact bearing</li><li>Servo-adjustable hood</li><li>Weighted flywheel for faster spin-up</li><li>Auto-aim with pinpoint localization</li></ul></div></article>
-        <div class="rb-step"></div>
+        <div class="rb-step" data-part="hero"></div>
+        <article class="rb-step" data-part="drivetrain"><div class="rb-card"><p class="rb-k">Drivetrain // 1 of 3</p><h3>Custom drivetrain</h3><p>A custom parallel-plate drivetrain on four grippy mecanum wheels gives Pegasus smooth movement in any direction. The motors sit in the middle of the robot for balanced weight.</p><ul class="rb-facts"><li>9-tooth to 108-tooth gears: 12:1</li><li>6,000 RPM motors geared to ~500 RPM</li><li>Direct gear drive for reliable power</li></ul></div></article>
+        <article class="rb-step" data-part="drivetrain"><div class="rb-card"><p class="rb-k">Drivetrain // 2 of 3</p><h3>Light but strong</h3><p>Triangular pockets cut into the drivetrain plates remove weight while keeping them strong through hard matches. Custom FRC-style bumpers of foam and wood protect the robot from hits.</p><ul class="rb-facts"><li>Plates 65.04% lighter</li><li>12 &times; 14 &times; 14 in frame</li><li>Powder-coated blue &amp; white</li></ul></div></article>
+        <article class="rb-step" data-part="drivetrain"><div class="rb-card"><p class="rb-k">Drivetrain // 3 of 3</p><h3>Knows where it is</h3><p>Odometry wheels on 4-bar linkages ride along the field so Pegasus can track its exact position. That data drives our autonomous routines and auto-aiming during matches.</p><ul class="rb-facts"><li>4-bar odometry wheels</li><li>Precise field localization</li><li>Powers autonomous &amp; aiming</li></ul></div></article>
+        <article class="rb-step" data-part="intake"><div class="rb-card"><p class="rb-k">Transfer // 1 of 3</p><h3>From floor to shooter</h3><p>A passive, spring-loaded intake and indexer moves both nectar and pollen through four stages up to the shooter. Our first version used FRC compliant wheels and spin-takes, but it struggled in tight spots on the field.</p><ul class="rb-facts"><li>4-stage passive indexer</li><li>V2: vector wheels grab from tight corners</li><li>Handles both game elements</li></ul></div></article>
+        <article class="rb-step" data-part="intake"><div class="rb-card"><p class="rb-k">Transfer // 2 of 3</p><h3>Better grip, every stage</h3><p>Stage 2 started with 70A Rhino wheels that barely gripped the game elements, so we switched to soft 15A Gecko wheels that conform to them. Springs on both sides of stage 3 stop the cantilever movement we saw when indexing different sizes.</p><ul class="rb-facts"><li>70A Rhino to 15A Gecko wheels</li><li>Springs stop cantilever motion</li><li>Stages 3 &amp; 4 share one motor</li></ul></div></article>
+        <article class="rb-step" data-part="intake"><div class="rb-card"><p class="rb-k">Transfer // 3 of 3</p><h3>Custom gearbox</h3><p>Our transfer gearbox turns a 1620 RPM motor into a 2:1 step-up and passes power coaxially, all packed in a 3 &times; 2 &times; 4 inch box. A color sensor counts every game piece, and the controller vibrates when we hold four.</p><ul class="rb-facts"><li>2:1 step-up, coaxial power</li><li>De-flowering mechanism grabs pollen</li><li>Color sensor + driver vibration alert</li></ul></div></article>
+        <article class="rb-step" data-part="shooter"><div class="rb-card"><p class="rb-k">Shooter // 1 of 3</p><h3>Three versions</h3><p>Version 1 used linkages to adjust to different ball sizes, but it was too complex for fast play. Version 2 used a simple slot to set compression, yet it wobbled and spun up slowly. Version 3 added steel flywheel weights and a third point of contact.</p><ul class="rb-facts"><li>V1: linkage, too many failure points</li><li>V2: slot compression, slow spin-up</li><li>V3: weighted flywheel, 3 contact points</li></ul></div></article>
+        <article class="rb-step" data-part="shooter"><div class="rb-card"><p class="rb-k">Shooter // 2 of 3</p><h3>360&deg; turret &amp; hood</h3><p>The turret spins a full 360&deg; on a press-fit X-contact bearing, keeping it slim and easy to auto-align. A servo-adjustable hood changes the arc of each shot, and a third point of contact stops it from shifting.</p><ul class="rb-facts"><li>X-contact bearing, press-fit</li><li>Servo-adjustable hood</li><li>Third point of contact</li></ul></div></article>
+        <article class="rb-step" data-part="shooter"><div class="rb-card"><p class="rb-k">Shooter // 3 of 3</p><h3>Aims itself</h3><p>Pinpoint localization gives the robot its position and heading, so the turret keeps turning to face the goal. Linear interpolation picks the flywheel speed and hood angle for the distance, and a PIDF controller holds that speed.</p><ul class="rb-facts"><li>Turret tracks the goal</li><li>Speed &amp; angle from distance</li><li>PIDF closed-loop flywheel</li></ul></div></article>
+        <div class="rb-step" data-part="outro"></div>
       </div>
     </section>
   </div>
@@ -996,7 +1000,7 @@ section.rb{padding:0}
   var done=false;
   function need(){
     if(done||(location.hash||'').slice(1)!=='meet-the-robot')return;
-    done=true;var s=document.createElement('script');s.onerror=function(){var st=document.querySelector('.rb-stage');if(st)st.classList.add('rb-nogl')};s.src='robot/robot.js?v=49d80a8d6c';s.async=true;document.body.appendChild(s);
+    done=true;var s=document.createElement('script');s.onerror=function(){var st=document.querySelector('.rb-stage');if(st)st.classList.add('rb-nogl')};s.src='robot/robot.js?v=6003831d92';s.async=true;document.body.appendChild(s);
   }
   addEventListener('hashchange',need);need();
 })();
