@@ -18,9 +18,9 @@ const nameCanvas = stage.querySelector<HTMLCanvasElement>('.rb-name')!;
 const loadEl = stage.querySelector<HTMLElement>('.rb-load')!;
 const loadPct = loadEl.querySelector<HTMLElement>('.rb-load-pct')!;
 const loadBar = loadEl.querySelector<HTMLElement>('.rb-load-bar')!;
-const steps = [...view.querySelectorAll<HTMLElement>('.rb-step')];
-const parts = steps.map((s) => s.dataset.part ?? 'hero');
-const nav = document.querySelector<HTMLElement>('.nav')!;
+const cards = [...view.querySelectorAll<HTMLElement>('.rb-card')];
+const parts = ['hero', ...cards.map((c) => c.dataset.part ?? 'hero'), 'outro']; // stop 0 = intro, then one stop per card
+const LAST = parts.length - 1;
 declare const __GLB_VERSION__: string; // set by build.mjs
 const MODEL_URL = new URL('pegasus.glb?v=' + __GLB_VERSION__, (document.currentScript as HTMLScriptElement | null)?.src ?? location.href).href;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -174,54 +174,51 @@ function buildKeys() {
   keys = parts.map((part) => shot[part] ?? shot.hero); // a part's 3 cards share one shot: the camera holds while they slide
 }
 
-// ---------- scroll → story position ----------
-function storyPos(): { p: number; centers: number[]; heights: number[] } {
-  const vh = innerHeight, mid = vh / 2, rects = steps.map((s) => s.getBoundingClientRect());
-  const centers = rects.map((r) => r.top + r.height / 2 - mid), heights = rects.map((r) => r.height);
-  if (centers[0] >= 0) return { p: 0, centers, heights };
-  for (let i = 0; i < centers.length - 1; i++) {
-    if (centers[i] <= 0 && centers[i + 1] >= 0) return { p: i + -centers[i] / (centers[i + 1] - centers[i]), centers, heights };
-  }
-  return { p: centers.length - 1, centers, heights };
+// ---------- deck: one card per gesture; the camera glides there, the cards flip forward ----------
+let p = 0, pTarget = 0, idx = 0, lockUntil = 0, lastWheel = 0, gestureAcc = 0, gestureUsed = false;
+function setIdx(n: number) {
+  idx = Math.max(0, Math.min(LAST, n)); pTarget = idx;
+  cards.forEach((c, k) => {
+    const rel = idx === 0 || idx === LAST ? 9 : k + 1 - idx; // no cards over the intro / outro shots
+    c.dataset.rel = rel < -1 ? 'gone' : rel > 2 ? 'off' : String(rel);
+    c.setAttribute('aria-hidden', rel === 0 ? 'false' : 'true');
+  });
 }
-
-// ---------- one wheel move / key press = next card (phones snap natively via CSS) ----------
-let busy = false, animEnd = 0, lastWheel = 0;
-function stops() {
-  const top = nav.offsetHeight, y = scrollY;
-  const a = steps.map((s) => Math.round(s.getBoundingClientRect().top + y - top));
-  a.push(document.documentElement.scrollHeight - innerHeight); // then the footer
-  return a;
-}
-function glide(t: number) {
-  const html = document.documentElement;
-  if (reduced.matches) { scrollTo({ top: t, behavior: 'instant' }); return; }
-  const y0 = scrollY, dy = t - y0, D = 850, s0 = performance.now();
-  busy = true; html.classList.add('anim');
-  const f = (n: number) => {
-    const k = Math.min((n - s0) / D, 1), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    scrollTo({ top: y0 + dy * e, behavior: 'instant' });
-    if (k < 1) requestAnimationFrame(f); else { busy = false; animEnd = performance.now(); html.classList.remove('anim'); }
-  };
-  requestAnimationFrame(f);
-}
-function step(dir: number) {
-  const y = scrollY, st = stops();
-  const t = dir > 0 ? st.find((v) => v > y + 2) : [...st].reverse().find((v) => v < y - 2);
-  if (t === undefined) return false; // past the footer: the site's end-of-page transition takes over
-  glide(t); return true;
+setIdx(0);
+const inStage = () => scrollY < 4; // the 3D section is the top of its page; below it is the footer
+function go(d: number) {
+  if (idx + d < 0 || idx + d > LAST) return;
+  setIdx(idx + d); lockUntil = performance.now() + 650;
 }
 addEventListener('wheel', (e) => {
-  if (!active || e.ctrlKey || Math.abs(e.deltaY) < 2) return;
-  const now = performance.now(), gap = now - lastWheel; lastWheel = now;
-  if (busy || (now - animEnd < 600 && gap < 160)) { e.preventDefault(); return; } // ignore trackpad momentum
-  if (step(e.deltaY > 0 ? 1 : -1)) e.preventDefault();
+  if (!active || e.ctrlKey) return;
+  const now = performance.now();
+  if (now - lastWheel > 220) { gestureAcc = 0; gestureUsed = false; } // a fresh wheel gesture
+  lastWheel = now;
+  if (!inStage()) { gestureUsed = true; return; } // footer: normal page scrolling
+  if (gestureUsed) { e.preventDefault(); return; } // rest of a gesture (trackpad momentum) never skips cards
+  const d = e.deltaY > 0 ? 1 : -1;
+  if ((d > 0 && idx === LAST) || (d < 0 && idx === 0)) return; // past either end: scroll the page normally
+  e.preventDefault();
+  gestureAcc += e.deltaY;
+  if (now >= lockUntil && Math.abs(gestureAcc) >= 25) { gestureUsed = true; go(d); }
 }, { passive: false });
 addEventListener('keydown', (e) => {
-  if (!active || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target as HTMLElement)?.tagName ?? '')) return;
+  if (!active || !inStage() || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target as HTMLElement)?.tagName ?? '')) return;
   const d = ({ ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 } as Record<string, number>)[e.key];
-  if (!d || (e.shiftKey && e.key === ' ')) return;
-  if (busy || step(d)) e.preventDefault();
+  if (!d || (e.shiftKey && e.key === ' ') || (d > 0 && idx === LAST) || (d < 0 && idx === 0)) return;
+  e.preventDefault();
+  if (performance.now() >= lockUntil) go(d);
+});
+let ty = 0, tx = 0, tracking = false; // phones: swipe up/down for the next card
+stage.addEventListener('touchstart', (e) => { tracking = inStage(); ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
+stage.addEventListener('touchmove', (e) => { if (tracking && e.cancelable) e.preventDefault(); }, { passive: false });
+stage.addEventListener('touchend', (e) => {
+  if (!tracking) return;
+  const t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX;
+  if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx)) return;
+  if (dy > 0 && idx === LAST) { scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); return; }
+  go(dy > 0 ? 1 : -1);
 });
 
 // ---------- pointer: drag sideways to spin (vertical drags still scroll on phones) ----------
@@ -326,14 +323,10 @@ function angleLerp(a: number, b: number, f: number) { let d = (b - a) % (Math.PI
 function frame(now: number) {
   raf = requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-  const { p, centers, heights } = storyPos();
-  // flashcards: each card stays put on screen and slides sideways as its step scrolls past
-  steps.forEach((s, i) => {
-    const d = Math.max(-1.5, Math.min(1.5, centers[i] / heights[i])), o = clamp01(1 - Math.abs(d) * 1.4);
-    s.style.setProperty('--dx', d.toFixed(4)); s.style.setProperty('--dy', (-centers[i]).toFixed(1)); s.style.setProperty('--o', o.toFixed(3));
-    s.style.pointerEvents = o > 0.1 ? '' : 'none';
-  });
-  const hero = clamp01(1 - p) + clamp01(p - (steps.length - 2));
+  // the story position eases toward the current card over time: one smooth camera move per card
+  p = reduced.matches ? pTarget : p + (pTarget - p) * (1 - Math.exp(-dt * 3.2));
+  if (Math.abs(pTarget - p) < 1e-4) p = pTarget;
+  const hero = clamp01(1 - p) + clamp01(p - (LAST - 1));
   stage.style.setProperty('--hero', clamp01(1 - p).toFixed(3));
   if (loadState !== 'ready' || !keys.length) return;
   // the site's intro loader covers the page on a fresh visit: start the reveal as its doors open
@@ -373,7 +366,7 @@ function frame(now: number) {
     const w = clamp01(1 - Math.max(0, lo - p, p - hi) * 1.6);
     for (const g of FOCUS[part]) weight[g] = Math.max(weight[g] ?? 0, w);
   }
-  const story = clamp01(Math.min(p, steps.length - 1 - p) * 1.6); // 0 in hero/outro, 1 between cards
+  const story = clamp01(Math.min(p, LAST - p) * 1.6); // 0 in hero/outro, 1 between cards
   const pulse = 0.5 + 0.5 * Math.sin(now / 320);
   for (const [name, parts] of groups) {
     const focus = weight[name] ?? 0, ghost = story * (1 - focus);
@@ -393,7 +386,7 @@ function run() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 function pause() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 // Opening the page replays the reveal; switching browser tabs only pauses it.
 function open() {
-  active = true; resize(); document.documentElement.classList.add('rb-snap');
+  active = true; resize(); setIdx(0); p = 0;
   if (loadState === 'idle') void load();
   revealStart = -1; nameStart = -1; nameDone = false; orbit = 0; dragYaw = 0; dragPitch = 0;
   drawName(-1);
@@ -403,7 +396,7 @@ function open() {
 function sync() {
   const on = view.classList.contains('on');
   if (on && !active) open();
-  else if (!on && active) { active = false; pause(); document.documentElement.classList.remove('rb-snap', 'anim'); }
+  else if (!on && active) { active = false; pause(); }
 }
 addEventListener('hashchange', () => setTimeout(sync, 0));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (active) run(); });
