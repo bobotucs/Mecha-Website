@@ -1,7 +1,7 @@
 # Mechatronics FTC 13368 — team website
 
 ## What's here
-- `index.html` — **the whole site, ready to host.** One self-contained file (HTML, CSS, JS, fonts via Google Fonts, images inlined as data URIs). Pages are hash routes: `#home`, `#meet-the-team`, `#our-story`, `#our-programs`, `#meet-the-robot`, `#sponsors`, `#newsletter`, `#donate` (router: the first `<script>` near the end of `<body>`, `views` array).
+- `index.html` — **the whole site, ready to host.** One self-contained file (HTML, CSS, JS, fonts via Google Fonts, images inlined as data URIs). Pages are hash routes: `#home`, `#meet-the-team`, `#our-story`, `#our-programs`, `#meet-the-robot`, `#sponsors`, `#donate` (router: the first `<script>` near the end of `<body>`, `views` array).
 - `ftc-team-site.original.html` — the site as first received, before any changes (for reference/diffing).
 - `holo-build/` — source for the holographic team cards on `#meet-the-team`. Its bundled output is inlined into the HTML between `<!-- holo-cards:start -->` and `<!-- holo-cards:end -->`; **edit the source here, not the minified script in the HTML.**
 - `robot/` — the 3D robot on `#meet-the-robot`: `robot.js` (viewer) and `pegasus.glb` (model). `index.html` loads them only when that page is first opened. Built by `robot-build/`.

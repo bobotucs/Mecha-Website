@@ -191,7 +191,7 @@ footer .flogo{width:90px;aspect-ratio:720/437;background:var(--logo) center/cont
 .back:hover{color:var(--white)}
 @media (max-width:560px){.divs{grid-template-columns:1fr}.person{min-height:200px}}
 
-/* newsletter + initiatives */
+/* initiatives */
 .stack{display:grid;gap:1rem}
 .stack .slot{min-height:88px}
 @media (min-width:761px) and (max-width:1020px){.links{gap:.8rem;font-size:.72rem;letter-spacing:.08em}}
@@ -615,7 +615,7 @@ section.rb{padding:0}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><span></span><span></span><span></span></button>
     <nav class="links" id="mainnav" aria-label="Main">
       <a href="#home" data-link="home">Home</a><div class="dd"><a class="ddt" href="#meet-the-team">About us <span aria-hidden="true">▾</span></a>
-        <div class="menu"><a href="#meet-the-team" data-link="meet-the-team">Meet the Team</a><a href="#our-story" data-link="our-story">Our Story</a><a href="#our-programs" data-link="our-programs">Our Programs</a></div></div><a href="#meet-the-robot" data-link="meet-the-robot">Meet the Robot</a><a href="#sponsors" data-link="sponsors">Sponsors</a><a href="#newsletter" data-link="newsletter">Newsletter</a><a class="donate" href="#donate" data-link="donate">Donate</a>
+        <div class="menu"><a href="#meet-the-team" data-link="meet-the-team">Meet the Team</a><a href="#our-story" data-link="our-story">Our Story</a><a href="#our-programs" data-link="our-programs">Our Programs</a></div></div><a href="#meet-the-robot" data-link="meet-the-robot">Meet the Robot</a><a href="#sponsors" data-link="sponsors">Sponsors</a><a class="donate" href="#donate" data-link="donate">Donate</a>
     </nav>
   </div>
 </header>
@@ -741,11 +741,6 @@ section.rb{padding:0}
     </div></section>
   </div>
 
-  <div data-view="newsletter">
-    <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Newsletter</h2><h3 class="lbl">Latest issue</h3><div class="two"><div class="slot" style="min-height:320px"></div><div class="slot"></div></div></div></section>
-    <section class="alt"><div class="wrap"><h3 class="lbl">Past issues</h3><div class="stack"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div></div></section>
-  </div>
-
   <div data-view="donate">
     <section><div class="wrap"><div class="num" aria-hidden="true">01</div><h2>Donate</h2><div class="two"><div class="slot pcard"><small class="ptag">Funding</small><b>How we’re funded</b><p>Mechatronics runs on internal school funds, team-led community fundraising events, and our partnership with Amplify Her. Our fundraisers also get younger kids interested in joining the team.</p></div><div class="slot pcard"><small class="ptag">Your support</small><b>Where it goes</b><p>Donations help pay for robot parts, our yearly Cornell Tech classes, and the outreach workshops we run in NYC and around the world.</p></div></div><div class="reach"><p class="lbl">Questions about donating? Email us</p><div class="mail"><a class="mailtxt" href="mailto:robotics@tywls-astoria.org">robotics@tywls-astoria.org</a><button type="button" class="copybtn" data-copy="robotics@tywls-astoria.org">Copy</button></div></div></div></section>
     <section class="alt"><div class="wrap"><h3 class="lbl">Where your support goes</h3><div class="bars">
@@ -768,14 +763,14 @@ section.rb{padding:0}
         <div class="mail"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 1h20v14H1zM1 1l10 8 10-8" fill="none" stroke="#fff" stroke-width="1.6"/></svg><a class="mailtxt" href="mailto:robotics@tywls-astoria.org">robotics@tywls-astoria.org</a><button type="button" class="copybtn" data-copy="robotics@tywls-astoria.org">Copy</button></div>
       </div>
     </div>
-    <nav class="fnav" aria-label="Footer"><a href="#home">Home</a><a href="#meet-the-team">About us</a><a href="#meet-the-robot">Meet the robot</a><a href="#sponsors">Sponsors</a><a href="#newsletter">Newsletter</a><a href="#donate">Donate</a></nav>
+    <nav class="fnav" aria-label="Footer"><a href="#home">Home</a><a href="#meet-the-team">About us</a><a href="#meet-the-robot">Meet the robot</a><a href="#sponsors">Sponsors</a><a href="#donate">Donate</a></nav>
     <p class="copy">© 2026 Team 13368 Mechatronics</p>
   </div>
 </footer>
 <script>
 (function(){
-  var views=['home','meet-the-team','our-story','our-programs','meet-the-robot','sponsors','newsletter','donate'],aboutSet=['meet-the-team','our-story','our-programs'];
-  var titles={'home':'Mechatronics','meet-the-team':'Meet the team','our-story':'Our story','our-programs':'Our programs','meet-the-robot':'Meet the robot','sponsors':'Sponsors','newsletter':'Newsletter','donate':'Donate'};
+  var views=['home','meet-the-team','our-story','our-programs','meet-the-robot','sponsors','donate'],aboutSet=['meet-the-team','our-story','our-programs'];
+  var titles={'home':'Mechatronics','meet-the-team':'Meet the team','our-story':'Our story','our-programs':'Our programs','meet-the-robot':'Meet the robot','sponsors':'Sponsors','donate':'Donate'};
   function show(){
     var h=(location.hash||'').replace('#','');
     var v=views.indexOf(h)>-1?h:'home';
