@@ -84,13 +84,7 @@ export function drawCard(face: Ctx, foil: Ctx, d: CardData, img: HTMLImageElemen
   // Art window: foil border, photo inside (foil.g).
   face.fillStyle = foilGradient(face, 56, 204, 968, 868); face.beginPath(); face.roundRect(56, 204, 912, 664, 10); face.fill();
   foil.fillStyle = RED; foil.fillRect(56, 204, 912, 664);
-  if (img) { // whole photo, centred, over a blurred copy of itself: portrait shots never get their faces cropped
-    face.save(); face.beginPath(); face.rect(68, 216, 888, 640); face.clip();
-    face.filter = 'blur(24px) brightness(0.55)'; cover(face, img, 48, 196, 928, 680, 0.5); face.filter = 'none';
-    const s = Math.min(888 / img.naturalWidth, 640 / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
-    face.drawImage(img, 68 + (888 - iw) / 2, 216 + (640 - ih) / 2, iw, ih);
-    face.restore();
-  }
+  if (img) cover(face, img, 68, 216, 888, 640, d.focusY); // team/*.jpg are pre-cropped to this 888:640 window around each face
   else {
     face.fillStyle = C.bg; face.fillRect(68, 216, 888, 640);
     face.fillStyle = C.navy2; face.font = `700 28px ${MONO}`; face.textAlign = 'center';
